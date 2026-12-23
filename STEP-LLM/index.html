@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STEP-LLM (DATE 2026): Generating CAD STEP Models from Natural Language with Large Language Models</title>
+  <meta name="claude:search" content="An academic project page for a research paper on generating CAD STEP files from text with language models. Visitors read the abstract, watch an animated CAD workflow, click through an interactive method diagram, and see results charts, tables and BibTeX, with links to the paper, code, models and dataset. Clean white layout with navy and pink accents, in the style of Nerfies-type project pages.">
+  <meta name="description" content="STEP-LLM (DATE 2026) fine-tunes compact LLMs to generate manufacturing-ready CAD STEP (ISO 10303-21) files directly from natural language, using DFS-based reserialization, retrieval-augmented SFT and GRPO with a scaled Chamfer Distance reward.">
+  <meta name="keywords" content="STEP-LLM, text-to-CAD, STEP file, ISO 10303, B-rep, large language models, CAD generation, design automation, GRPO, RAG, DATE 2026">
+  <meta name="author" content="Xiangyu Shi, Junyang Ding, Xu Zhao, Sinong Zhan, Payal Mohapatra, Daniel Quispe, Kojo Welbeck, Jian Cao, Wei Chen, Ping Guo, Qi Zhu">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="STEP-LLM: Generating CAD STEP Models from Natural Language with Large Language Models">
+  <meta property="og:description" content="The first unified framework for generating CAD STEP files directly from natural language (DATE 2026).">
+  <meta property="og:url" content="https://jasonshiii.github.io/STEP-LLM/">
+  <meta property="og:image" content="https://jasonshiii.github.io/STEP-LLM/static/images/qualitative.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="STEP-LLM: Generating CAD STEP Models from Natural Language with Large Language Models">
+  <meta name="twitter:image" content="https://jasonshiii.github.io/STEP-LLM/static/images/qualitative.jpg">
+
+  <meta name="citation_title" content="STEP-LLM: Generating CAD STEP Models from Natural Language with Large Language Models">
+  <meta name="citation_author" content="Shi, Xiangyu">
+  <meta name="citation_author" content="Ding, Junyang">
+  <meta name="citation_author" content="Zhao, Xu">
+  <meta name="citation_author" content="Zhan, Sinong">
+  <meta name="citation_author" content="Mohapatra, Payal">
+  <meta name="citation_author" content="Quispe, Daniel">
+  <meta name="citation_author" content="Welbeck, Kojo">
+  <meta name="citation_author" content="Cao, Jian">
+  <meta name="citation_author" content="Chen, Wei">
+  <meta name="citation_author" content="Guo, Ping">
+  <meta name="citation_author" content="Zhu, Qi">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_conference_title" content="Design, Automation &amp; Test in Europe Conference (DATE)">
+  <meta name="citation_arxiv_id" content="2601.12641">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2601.12641">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1e293b;
+      --ink-2: #475569;
+      --ink-3: #8592a6;
+      --navy: #2f4b73;
+      --navy-2: #45658f;
+      --t2c: #456789;
+      --pink: #e8798f;
+      --ours: #f4a0b1;
+      --pink-soft: #fbe3e8;
+      --gt: #a9b8c7;
+      --teal: #3f8f86;
+      --teal-soft: #dff0ec;
+      --sand: #fbefe4;
+      --violet: #5b5fa8;
+      --violet-soft: #e8e9f7;
+      --bg: #ffffff;
+      --bg-2: #f7f9fc;
+      --line: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgb(15 23 42 / .05), 0 8px 24px -12px rgb(15 23 42 / .18);
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body {
+      margin: 0; overflow-x: clip;
+      font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink); background: var(--bg);
+      line-height: 1.65; font-size: 17px;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--navy-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; display: block; }
+    code { font-family: var(--mono); font-size: .88em; background: #eef2f7; padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+    button { font: inherit; }
+    :focus-visible { outline: 3px solid #8fb0dc; outline-offset: 2px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .narrow { max-width: 860px; }
+
+    /* Nav */
+    nav.top {
+      position: sticky; top: 0; z-index: 20;
+      background: rgb(255 255 255 / .88);
+      backdrop-filter: saturate(180%) blur(10px); -webkit-backdrop-filter: saturate(180%) blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    nav.top .brand { font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+    nav.top .brand span { color: var(--pink); }
+    nav.top ul { list-style: none; display: flex; gap: 22px; margin: 0; padding: 0; font-size: 14.5px; font-weight: 500; }
+    nav.top ul a { color: var(--ink-2); }
+    nav.top ul a:hover { color: var(--navy); text-decoration: none; }
+    @media (max-width: 760px) { nav.top ul { display: none; } }
+
+    /* Hero */
+    header.hero {
+      text-align: center; padding: 64px 0 40px;
+      background: radial-gradient(1100px 380px at 50% -120px, #e8eef7 0%, transparent 70%), #fff;
+    }
+    .venue {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13.5px; font-weight: 600; color: var(--navy);
+      background: #eaf0f8; border: 1px solid #d5e0ee; padding: 5px 14px; border-radius: 999px; margin-bottom: 22px;
+    }
+    .venue .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pink); }
+    h1.title { font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1.02; margin: 0; font-weight: 800; letter-spacing: -.035em; color: var(--navy); }
+    h1.title .hy { color: var(--pink); }
+    .subtitle { font-size: clamp(1.15rem, 2.4vw, 1.55rem); font-weight: 600; color: var(--ink); margin: 14px auto 0; max-width: 820px; line-height: 1.35; letter-spacing: -.01em; }
+    .authors { margin: 26px auto 0; max-width: 860px; font-size: 1.05rem; line-height: 1.9; }
+    .authors a, .authors span.a { color: var(--navy-2); font-weight: 500; white-space: nowrap; }
+    .affil { color: var(--ink-2); margin-top: 6px; font-size: .98rem; }
+    .note { color: var(--ink-3); font-size: .85rem; margin-top: 4px; }
+    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; min-height: 44px; border-radius: 999px;
+      background: var(--ink); color: #fff; font-weight: 600; font-size: 15px; border: 0; cursor: pointer;
+      box-shadow: 0 4px 10px -4px rgb(15 23 42 / .35);
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .btn:hover { text-decoration: none; background: var(--navy); transform: translateY(-2px); box-shadow: 0 10px 18px -8px rgb(47 75 115 / .55); }
+    .btn svg { width: 17px; height: 17px; fill: currentColor; }
+    .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+    .btn.ghost:hover { background: var(--bg-2); color: var(--navy); }
+    .tldr {
+      max-width: 860px; margin: 34px auto 0; text-align: left;
+      background: var(--bg-2); border: 1px solid var(--line); border-left: 4px solid var(--pink);
+      border-radius: 10px; padding: 14px 18px; font-size: 1rem; color: var(--ink-2);
+    }
+    .tldr b { color: var(--ink); }
+
+    /* Sections */
+    section { padding: 60px 0; }
+    section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .eyebrow { font-size: 14px; font-weight: 700; color: var(--pink); margin: 0 0 4px; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -.02em; margin: 0 0 18px; line-height: 1.2; }
+    h3 { font-size: 1.15rem; margin: 0 0 6px; letter-spacing: -.01em; }
+    p { margin: 0 0 14px; }
+    .lead { color: var(--ink-2); }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+    .caption { color: var(--ink-2); font-size: .93rem; margin: 14px 0 0; line-height: 1.55; }
+    .caption b { color: var(--ink); }
+    .replay {
+      display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+      font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; min-height: 36px;
+    }
+    .replay:hover { color: var(--navy); border-color: #c7d4e5; }
+    .row-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .row-head h2 { margin: 0; }
+
+    /* Paired blocks always share a height */
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+    .pair > * { display: flex; flex-direction: column; }
+    @media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+
+    /* Gallery */
+    .gal { display: grid; grid-template-columns: 40px minmax(150px, 1.25fr) repeat(3, minmax(0, 1fr)); column-gap: 14px; }
+    .gal .gh { font-weight: 700; font-size: .98rem; text-align: center; padding: 6px 0 12px; border-bottom: 2px solid var(--navy); }
+    .gal .gh.left { text-align: left; }
+    .gal .gh.ours { color: #c2475f; }
+    .gal .cx { grid-row: 2 / span 5; grid-column: 1; position: relative; margin: 12px 0 8px; }
+    .gal .cx-bar { position: absolute; right: 2px; top: 0; bottom: 0; width: 14px; background: linear-gradient(#ffffff 0%, #e3e8e8 10%, #9eb0b1 36%, #557e7d 62%, #375b5f 86%, #304853 100%); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 50% 100%, 0 calc(100% - 10px)); }
+    .gal .cx span { position: absolute; left: 0; writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 800; font-size: 15px; letter-spacing: .04em; line-height: 1; }
+    .gal .cx .cx-s { top: 0; color: #b9c4c6; }
+    .gal .cx .cx-c { bottom: 0; color: #2f5a5c; }
+    .gal .pc { display: flex; align-items: center; font-weight: 600; font-size: 1rem; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+    .gal .cell { display: flex; align-items: center; justify-content: center; padding: 10px 4px; border-bottom: 1px solid var(--line); min-height: 170px; }
+    .gal .cell img { max-height: 150px; width: auto; mix-blend-mode: multiply; }
+    .gal .cell.ours { background: #fff7f9; }
+    .gal .none { font-size: .85rem; color: var(--ink-3); border: 1.5px dashed #cfd8e3; border-radius: 10px; padding: 18px 12px; text-align: center; }
+    .gal .row { display: contents; }
+    .gal .row > * { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+    .gal .row.in > * { opacity: 1; transform: none; }
+    @media (max-width: 680px) {
+      .gal { grid-template-columns: 22px minmax(0, 1fr) repeat(3, minmax(0, 1fr)); column-gap: 6px; }
+      .gal .cx .cx-bar { width: 8px; right: 0; }
+      .gal .cx span { font-size: 11px; }
+      .gal .pc { font-size: .82rem; }
+      .gal .gh { font-size: .8rem; }
+      .gal .cell { min-height: 90px; }
+      .gal .cell img { max-height: 76px; }
+    }
+
+    /* Workflow animation (artwork from the authors' figure) */
+    .wf { display: grid; grid-template-columns: minmax(0, 236fr) minmax(0, 92fr) minmax(0, 370fr) minmax(0, 76fr) minmax(0, 504fr) minmax(0, 76fr) minmax(0, 355fr); align-items: start; column-gap: 4px; }
+    .wf-step { display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; transform: translateY(10px) scale(.96); transition: opacity .55s ease, transform .55s cubic-bezier(.2,.8,.2,1.2); }
+    .wf-step.on { opacity: 1; transform: none; }
+    .wf-step img { width: 100%; height: auto; }
+    .wf-step .lbl { font-weight: 700; font-size: clamp(.85rem, 1.6vw, 1.15rem); text-align: center; line-height: 1.25; letter-spacing: -.01em; }
+    .wf-arrow { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 76 / 292; }
+    .wf-arrow.first { aspect-ratio: 92 / 292; }
+    .wf-arrow.first img { position: absolute; left: 50%; bottom: calc(50% + 14px); translate: -50% 0; }
+    .wf-arrow img { width: 70%; max-width: 48px; height: auto; opacity: 0; transform: scale(.4) rotate(-20deg); transition: opacity .4s ease .25s, transform .5s cubic-bezier(.2,.8,.2,1.4) .25s; }
+    .wf-arrow.on img { opacity: 1; transform: none; }
+    .wf { container-type: inline-size; }
+    .wf-arrow svg { flex: none; width: min(46px, 3.6cqw); height: auto; aspect-ratio: 70 / 24; overflow: visible; }
+    .wf-arrow path { stroke: #000; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80; stroke-dashoffset: 80; transition: stroke-dashoffset .45s ease; }
+    .wf-arrow.on path { stroke-dashoffset: 0; }
+    @media (max-width: 760px) {
+      .wf { grid-template-columns: minmax(0, 1fr); row-gap: 4px; justify-items: center; }
+      .wf-step { width: min(100%, 320px); }
+      .wf-step.d { width: min(60%, 170px); }
+      .wf-arrow, .wf-arrow.first { aspect-ratio: auto; height: 44px; gap: 10px; }
+      .wf-arrow.first img { position: static; translate: none; }
+      .wf-arrow svg { transform: rotate(90deg); width: 46px; }
+      .wf-arrow img { width: 40px; }
+    }
+
+    .challenge { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+    .challenge .ic { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--pink-soft); color: #c2475f; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+    .challenge p { margin: 0; color: var(--ink-2); }
+    .challenge b { color: var(--ink); }
+
+    /* Framework explorer */
+    .fw { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .fw { grid-template-columns: minmax(0, 1fr); } }
+    .stage { border-radius: 16px; padding: 14px; border: 1.5px solid; display: flex; flex-direction: column; gap: 10px; }
+    .stage h3 { font-size: 1rem; display: flex; align-items: center; gap: 8px; margin: 0 0 2px; }
+    .stage h3 .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; color: #fff; font-size: 13px; }
+    .st1 { background: var(--sand); border-color: #f3d3b6; } .st1 .n { background: #d9824c; }
+    .st2 { background: var(--teal-soft); border-color: #b9ddd5; } .st2 .n { background: var(--teal); }
+    .st3 { background: var(--violet-soft); border-color: #c9cbee; } .st3 .n { background: var(--violet); }
+    .mods { display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: center; }
+    .mod {
+      text-align: left; border: 1.5px solid transparent; background: #fff; border-radius: 11px; padding: 10px 12px; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--ink); font-weight: 600; font-size: .95rem;
+      box-shadow: 0 1px 2px rgb(15 23 42 / .06); transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .mod:hover { transform: translateY(-1px); box-shadow: 0 6px 14px -8px rgb(15 23 42 / .35); }
+    .mod { position: relative; overflow: hidden; }
+    .mod .prog { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--pink); border-radius: 0 2px 2px 0; }
+    .hint-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .hint-row .hint { margin: 0; }
+    .mod .k { font-size: .8rem; font-weight: 500; color: var(--ink-3); display: block; }
+    .mod .dotc { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; transition: background .2s; }
+    .mod[aria-pressed="true"] { border-color: var(--navy); box-shadow: 0 0 0 3px rgb(47 75 115 / .12); }
+    .mod[aria-pressed="true"] .dotc { background: var(--pink); }
+    .flow-arrow { text-align: center; color: var(--ink-3); font-size: 15px; line-height: 1; margin: -3px 0; }
+    .hint { font-size: .9rem; color: var(--ink-3); margin: 12px 0 0; }
+    .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 26px; align-items: stretch; min-height: 400px; }
+    @media (max-width: 900px) { .detail { grid-template-columns: minmax(0, 1fr); min-height: 0; } }
+    .detail .tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .detail ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: .95rem; }
+    .detail li { margin-bottom: 4px; }
+    .viz { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+    .viz-note { font-size: .82rem; color: var(--ink-3); margin: 0; }
+    .fade-in { animation: fadeIn .45s ease both; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* viz parts */
+    .vflow { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .varrow { color: var(--ink-3); font-weight: 700; }
+    .nuts { display: grid; grid-template-columns: repeat(3, 38px); gap: 6px; }
+    .nuts svg { width: 38px; height: 38px; opacity: 0; transform: scale(.6); transition: opacity .3s ease, transform .3s ease; }
+    .nuts svg.on { opacity: 1; transform: none; }
+    .json { font-family: var(--mono); font-size: .86rem; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px 14px; min-height: 96px; white-space: pre-wrap; line-height: 1.55; }
+    .json .k2 { color: #93c5fd; } .json .s { color: #fda4af; } .json .b { color: #86efac; }
+    .doc { flex: none; width: 46px; height: 58px; }
+    .seq { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-family: var(--mono); font-size: .85rem; }
+    .seq b { font-family: 'Inter', sans-serif; font-size: .82rem; color: var(--ink-2); min-width: 80px; }
+    .seq span { padding: 3px 8px; border-radius: 6px; background: #fff; border: 1px solid var(--line); }
+    .seq span.hl { background: var(--sand); border-color: #f0b98c; }
+    .tmpl { font-family: var(--mono); font-size: .86rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; line-height: 1.7; }
+    .tmpl div { opacity: 0; transition: opacity .4s ease; }
+    .tmpl div.on { opacity: 1; }
+    .tmpl .k2 { font-weight: 600; color: var(--ink); }
+    .c-teal { color: var(--teal); font-weight: 600; } .c-blue { color: #3b6fd6; font-weight: 600; } .c-orange { color: #e07a2f; font-weight: 600; }
+    .pipe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pipe span.p { font-size: .82rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: #fff; border: 1.5px solid var(--line); color: var(--ink-3); transition: all .3s ease; }
+    .pipe span.p.on { color: var(--violet); border-color: #a9abe0; background: #f3f3fc; }
+    .pipe .a { color: var(--ink-3); font-size: .8rem; }
+    .slider-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .9rem; color: var(--ink-2); }
+    input[type=range] { flex: 1 1 180px; accent-color: var(--violet); height: 32px; }
+    .readout { font-family: var(--mono); font-size: .9rem; color: var(--ink); min-width: 210px; }
+    .samples { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; height: 130px; position: relative; padding-bottom: 20px; }
+    .samples .sb { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+    .samples .sb i { display: block; width: 70%; border-radius: 5px 5px 2px 2px; height: 0; transition: height .6s cubic-bezier(.2,.8,.2,1), background .4s; background: #b8bbe6; }
+    .samples .sb i.pos { background: #5aa57c; } .samples .sb i.neg { background: #d9798a; }
+    .samples .sb em { position: absolute; bottom: -20px; font-style: normal; font-size: .75rem; color: var(--ink-3); }
+    .meanline { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--ink-2); opacity: 0; transition: opacity .4s; }
+    .meanline span { position: absolute; right: 0; top: -22px; font-size: .78rem; color: var(--ink-2); background: var(--bg-2); padding: 0 4px; }
+    .models { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .mbox { background: #fff; border: 1.5px solid #c9cbee; border-radius: 10px; padding: 8px 10px; font-size: .85rem; }
+    .mbox b { display: block; font-size: .92rem; }
+    .entity-bar { height: 28px; border-radius: 8px; display: flex; overflow: hidden; border: 1px solid var(--line); background: #fff; font-size: .78rem; font-weight: 600; }
+    .entity-bar div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+    .kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .kv div { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: .85rem; color: var(--ink-2); }
+    .kv b { display: block; color: var(--ink); font-size: 1.05rem; }
+
+    /* Framework artwork (elements from the authors' Fig. 2) */
+    .step-in, .nutgrid img, .td > div, .gq, .rq, .dg { opacity: 0; transition: opacity .45s ease, transform .45s ease; }
+    .step-in, .nutgrid img { transform: translateY(6px) scale(.96); }
+    .step-in.on, .nutgrid img.on, .td > div.on, .gq.on, .rq.on, .dg.on { opacity: 1; transform: none; }
+    .dg .nd { transform-box: fill-box; }
+    .pp { background: #fef4ec; border-radius: 24px; padding: 18px 16px; }
+    .ann { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; }
+    .raw { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .raw figcaption { font-weight: 700; font-size: .85rem; }
+    .parrow { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .8rem; color: var(--ink); }
+    .nutgrid { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
+    .nutgrid img { width: 44px; height: 44px; object-fit: contain; }
+    .gptrow { display: flex; align-items: center; gap: 10px; }
+    .gptrow img { width: 46px; height: 46px; }
+    .gptrow b { font-size: 1.25rem; }
+    .cap-json { flex: 1 1 100%; margin: 4px 0 0; font-family: var(--mono); font-size: .92rem; line-height: 1.55; color: #3a3a3a; white-space: pre-wrap; min-height: 3.2em; text-align: center; }
+    .cap-json .k, .cap-json .s, .cap-json .v { color: #3a3a3a; }
+    .rel { opacity: .2; transition: opacity .5s ease; } .rel.on { opacity: 1; }
+    .td { background: #e5f7fd; border-radius: 24px; padding: 16px 20px; font-size: .95rem; line-height: 1.5; }
+    .td h4 { margin: 0 0 8px; color: #1f3b6e; font-size: 1.1rem; }
+    .td > div { margin-bottom: 8px; }
+    .td b { color: #111; }
+    .td .c-teal { color: #528581; } .td .c-blue { color: #497ac2; } .td .c-orange { color: #e07a2f; }
+    .tdown { display: flex; justify-content: center; margin: -4px 0; }
+    .llm { display: flex; align-items: center; gap: 18px; justify-content: center; position: relative; background: #edeff4; border: 4px solid #7b779d; border-radius: 12px; padding: 6px 18px; }
+    .llm img { width: 105px; height: auto; }
+    .llm b { display: block; font-size: 1.6rem; letter-spacing: -.01em; }
+    .llm span { display: block; font-size: .85rem; color: var(--ink-2); font-weight: 600; }
+    .llm i { position: absolute; top: -16px; right: -10px; font-style: normal; font-size: 1.6rem; }
+    .grpo-wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .grpo-wrap > svg { flex: 0 1 220px; width: 220px; max-width: 100%; height: auto; }
+    .illu { display: inline-block; font-size: 12.5px; font-weight: 700; color: #9a3a4c; background: var(--pink-soft); border-radius: 999px; padding: 1px 9px; margin-right: 6px; }
+    .grpo-side { flex: 1 1 200px; display: flex; flex-direction: column; gap: 10px; }
+
+    .mt { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help; text-decoration: underline dotted 1.5px; text-underline-offset: 3px; text-decoration-color: var(--ink-3); }
+    .mt::after { content: 'i'; display: inline-grid; place-items: center; width: 13px; height: 13px; margin-left: 3px; border-radius: 50%; background: #dbe3ee; color: var(--navy); font: 700 9px/1 'Inter', sans-serif; vertical-align: 2px; }
+    .mt:hover, .mt[aria-expanded="true"] { color: var(--navy); text-decoration-color: var(--navy); }
+    #tip { position: fixed; z-index: 50; max-width: 280px; background: #0f172a; color: #f1f5f9; font-size: 13.5px; line-height: 1.45; padding: 9px 12px; border-radius: 9px; box-shadow: 0 10px 24px -8px rgb(15 23 42 / .5); pointer-events: none; opacity: 0; transition: opacity .15s ease; text-align: left; font-weight: 400; }
+    #tip.on { opacity: 1; }
+    #tip b { color: #fff; }
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 8px 0 34px; }
+    @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; text-align: center; }
+    .stat .v { font-size: 2rem; font-weight: 800; letter-spacing: -.03em; color: var(--navy); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stat .v small { font-size: 1rem; font-weight: 700; color: var(--ink-3); }
+    .stat .k { font-size: .86rem; color: var(--ink-2); margin-top: 6px; line-height: 1.4; }
+
+    /* Tables */
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; font-variant-numeric: tabular-nums; }
+    caption { caption-side: top; text-align: left; font-weight: 700; margin-bottom: 10px; color: var(--ink); font-size: .98rem; }
+    caption span { font-weight: 400; color: var(--ink-2); }
+    th, td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--line); }
+    th { font-weight: 600; color: var(--ink-2); background: var(--bg-2); border-bottom: 1px solid #d6dee8; }
+    th:first-child, td:first-child { text-align: left; }
+    tr.ours td { background: #fdf1f4; font-weight: 600; }
+    td.best { color: var(--navy); font-weight: 700; }
+    .tnote { font-size: .84rem; color: var(--ink-3); margin: 14px 0 0; }
+    .push { margin-top: auto; padding-top: 14px; }
+    .takeaway { font-weight: 600; color: var(--ink); margin: 0 0 16px; }
+    .result-block { margin-top: 44px; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .88rem; color: var(--ink-2); margin-bottom: 6px; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .chart { width: 100%; flex: 1 1 auto; min-height: 260px; display: block; }
+    .chart text { font-family: 'Inter', sans-serif; }
+    .hbars { display: grid; gap: 10px; }
+    .hbar { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) 56px; align-items: center; gap: 12px; font-size: .92rem; }
+    .hbar .name { color: var(--ink-2); }
+    .hbar .track { height: 18px; background: #eef2f7; border-radius: 6px; overflow: hidden; }
+    .hbar .fill { height: 100%; width: 0; border-radius: 6px; background: var(--gt); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+    .hbar.t2c .fill { background: var(--t2c); }
+    .hbar.ours .fill { background: var(--pink); }
+    .hbar.ours .name { color: var(--ink); font-weight: 600; }
+    .hbar .val { font-family: var(--mono); font-size: .88rem; text-align: right; }
+    @media (max-width: 600px) { .hbar { grid-template-columns: minmax(0, 1fr) 52px; } .hbar .track { grid-column: 1 / -1; grid-row: 2; } }
+
+    /* Resources */
+    .res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 860px) { .res { grid-template-columns: minmax(0, 1fr); } }
+    .res a.card { display: block; color: var(--ink); padding: 20px; transition: transform .18s ease, border-color .18s ease; }
+    .res a.card:hover { text-decoration: none; transform: translateY(-2px); border-color: #c7d4e5; }
+    .res .tag { font-size: 12.5px; font-weight: 600; color: var(--navy-2); background: #eaf0f8; padding: 2px 8px; border-radius: 999px; }
+    .res h3 { margin-top: 10px; font-family: var(--mono); font-size: .98rem; }
+    .res p { color: var(--ink-2); font-size: .95rem; }
+
+    /* BibTeX */
+    .bib { position: relative; }
+    .bib pre { margin: 0; background: #0f172a; color: #e2e8f0; border-radius: var(--radius); padding: 20px 22px; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.6; }
+    .copy { position: absolute; top: 12px; right: 12px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; font: 600 13px 'Inter', sans-serif; padding: 6px 12px; border-radius: 8px; cursor: pointer; min-height: 32px; }
+    .copy:hover { background: #334155; }
+
+    footer { padding: 36px 0 48px; color: var(--ink-3); font-size: .88rem; text-align: center; border-top: 1px solid var(--line); }
+    footer p { margin: 4px 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .gal .row > *, .wf-step, .wf-arrow img, .step-in, .nutgrid img, .td > div, .gq, .rq, .dg, .rel { opacity: 1 !important; transform: none !important; }
+      .wf-arrow path { stroke-dashoffset: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">STEP<span>-</span>LLM</a>
+    <ul>
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#motivation">Why STEP</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#resources">Resources</a></li>
+      <li><a href="#citation">Citation</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="venue"><span class="dot"></span>DATE 2026 · Design, Automation &amp; Test in Europe</div>
+    <h1 class="title">STEP<span class="hy">-</span>LLM</h1>
+    <p class="subtitle">Generating CAD STEP Models from Natural Language with Large Language Models</p>
+
+    <div class="authors">
+      <a href="https://jasonshiii.github.io/">Xiangyu Shi</a><sup>*</sup>,&nbsp;
+      <span class="a">Junyang Ding</span>,&nbsp;
+      <span class="a">Xu Zhao</span>,&nbsp;
+      <span class="a">Sinong Zhan</span>,&nbsp;
+      <span class="a">Payal Mohapatra</span>,&nbsp;
+      <span class="a">Daniel Quispe</span>,&nbsp;
+      <span class="a">Kojo Welbeck</span>,&nbsp;
+      <span class="a">Jian Cao</span>,&nbsp;
+      <span class="a">Wei Chen</span>,&nbsp;
+      <span class="a">Ping Guo</span>,&nbsp;
+      <span class="a">Qi Zhu</span><sup>*</sup>
+    </div>
+    <div class="affil">Northwestern University, Evanston, IL, USA</div>
+    <div class="note"><sup>*</sup>Corresponding authors</div>
+
+    <div class="links">
+      <a class="btn" href="https://arxiv.org/abs/2601.12641">
+        <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm107 335.3c-14.8 0-21.8-9.8-27.6-20.4l-39.8-71.7-39.8 71.7c-5.8 10.6-12.8 20.4-27.6 20.4-13.2 0-23.4-10.2-23.4-22 0-5.8 1.6-10.6 4.8-16l59.4-97.2-52.6-87.6c-3.2-5.4-4.8-10.2-4.8-16 0-11.8 10.2-22 23.4-22 14.8 0 21.8 9.8 27.6 20.4l33 60.6 33-60.6c5.8-10.6 12.8-20.4 27.6-20.4 13.2 0 23.4 10.2 23.4 22 0 5.8-1.6 10.6-4.8 16l-52.6 87.6 59.4 97.2c3.2 5.4 4.8 10.2 4.8 16 0 11.8-10.2 22-23.2 22z"/></svg>
+        arXiv
+      </a>
+      <a class="btn" href="https://github.com/JasonShiii/STEP-LLM">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Code
+      </a>
+      <a class="btn" href="https://huggingface.co/JasonShiii/step-llm-llama3b">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 6.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM12 18c-2.6 0-4.8-1.6-5.6-3.9h11.2C16.8 16.4 14.6 18 12 18z"/></svg>
+        Models
+      </a>
+      <a class="btn" href="https://huggingface.co/datasets/JasonShiii/STEP-LLM-dataset">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C7 2 3 3.6 3 5.5v13C3 20.4 7 22 12 22s9-1.6 9-3.5v-13C21 3.6 17 2 12 2zm0 2c4.4 0 7 1.2 7 1.5S16.4 7 12 7 5 5.8 5 5.5 7.6 4 12 4zm7 14.5c0 .3-2.6 1.5-7 1.5s-7-1.2-7-1.5v-3.1c1.7.9 4.2 1.4 7 1.4s5.3-.5 7-1.4v3.1zm0-5.5c0 .3-2.6 1.5-7 1.5S5 13.3 5 13V9.4C6.7 10.4 9.2 11 12 11s5.3-.6 7-1.6V13z"/></svg>
+        Dataset
+      </a>
+      <a class="btn ghost" href="#citation">
+        <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M0 216C0 149.7 53.7 96 120 96h8c17.7 0 32 14.3 32 32s-14.3 32-32 32h-8c-30.9 0-56 25.1-56 56v8h64c35.3 0 64 28.7 64 64v64c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V216zm256 0c0-66.3 53.7-120 120-120h8c17.7 0 32 14.3 32 32s-14.3 32-32 32h-8c-30.9 0-56 25.1-56 56v8h64c35.3 0 64 28.7 64 64v64c0 35.3-28.7 64-64 64h-64c-35.3 0-64-28.7-64-64V216z"/></svg>
+        BibTeX
+      </a>
+    </div>
+
+    <div class="tldr">
+      <b>TL;DR</b> STEP-LLM is the first unified framework that generates <b>STEP (ISO 10303-21) CAD files directly from natural language</b>. A DFS-based reserialization makes STEP's cross-referenced graph learnable for autoregressive LLMs, retrieval-augmented SFT grounds generation in similar parts, and GRPO with a scaled Chamfer Distance reward sharpens geometry, cutting median scaled Chamfer distance by <b>7.5×</b> versus Text2CAD.
+    </div>
+  </div>
+</header>
+
+<!-- Qualitative gallery -->
+<section style="padding-top: 20px;">
+  <div class="wrap">
+    <div class="card">
+      <div class="gal" id="gallery">
+        <div class="gh sp"></div>
+        <div class="gh left">Prompt</div>
+        <div class="gh">Text2CAD</div>
+        <div class="gh">STEP-LLM (no RAG)</div>
+        <div class="gh ours">STEP-LLM</div>
+        <div class="cx" aria-hidden="true"><span class="cx-s">SIMPLE</span><div class="cx-bar"></div><span class="cx-c">COMPLEX</span></div>
+      </div>
+      <p class="caption"><b>From text to manufacturing-ready B-rep.</b> Shapes generated for prompts that get more complex from top to bottom (Fig. 4 of the paper). For both simple and complex prompts, STEP-LLM produces outputs that are visually more faithful to the described objects than Text2CAD, with notable improvements on curved geometries and detailed features.</p>
+    </div>
+  </div>
+</section>
+
+<section id="abstract">
+  <div class="wrap narrow">
+    <p class="eyebrow">Overview</p>
+    <h2>Abstract</h2>
+    <p>Computer-aided design (CAD) is vital to modern manufacturing, yet model creation remains labor-intensive and expertise-heavy. To enable non-experts to translate intuitive design intent into manufacturable artifacts, recent large language models (LLM)-based text-to-CAD efforts focus on command sequences or script-based formats like CadQuery. However, these formats are kernel-dependent and lack universality for manufacturing. In contrast, the Standard for the Exchange of Product Data (<b>STEP, ISO 10303</b>) file is a widely adopted, neutral boundary representation (B-rep) format directly compatible with manufacturing, but its graph-structured, cross-referenced nature poses unique challenges for auto-regressive LLMs.</p>
+    <p>To address this, we curate a dataset of <b>~40K STEP-caption pairs</b> and introduce novel preprocessing tailored for the graph-structured format of STEP, including a <b>depth-first search (DFS)-based reserialization</b> that linearizes cross-references while preserving locality and chain-of-thought (CoT)-style structural annotations that explicitly guide global coherence. We integrate <b>retrieval-augmented generation (RAG)</b> to ground predictions in relevant examples for supervised fine-tuning (SFT), and further refine generation quality through <b>reinforcement learning (RL)</b> with a specific Chamfer Distance-based geometric reward.</p>
+    <p>Experiments demonstrate consistent gains of our STEP-LLM in geometric fidelity over the Text2CAD baseline, with improvements arising from multiple stages of our framework: the RAG module substantially enhances completeness and renderability, the DFS-based reserialization strategy strengthens overall accuracy, and the RL refinement further reduces geometric discrepancy. Both metrics and visual comparisons confirm that STEP-LLM generates shapes with higher fidelity than Text2CAD. These results demonstrate the feasibility of LLM-driven STEP model generation from natural language, showing its potential to democratize CAD design for manufacturing.</p>
+  </div>
+</section>
+
+<!-- Motivation -->
+<section id="motivation" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">Motivation</p>
+    <div class="row-head">
+      <h2>Why generate STEP files directly?</h2>
+      <button class="replay" type="button" id="wf-replay" aria-label="Replay the workflow animation">↻ Replay</button>
+    </div>
+
+    <div class="card" style="margin-bottom: 26px;">
+      <div class="wf" id="wf">
+        <div class="wf-step d"><img src="static/images/wf/wf_designer.png" alt="Designer working on a laptop" width="236" height="243"><div class="lbl">Designer</div></div>
+        <div class="wf-arrow first" aria-hidden="true"><img src="static/images/wf/wf_bulb.png" alt="" width="78" height="98"><svg viewBox="0 0 70 24"><path vector-effect="non-scaling-stroke" d="M3 12h60M52 3l11 9-11 9"/></svg></div>
+        <div class="wf-step"><img src="static/images/wf/wf_cad.png" alt="CAD software: SolidWorks, Autodesk and Creo" width="370" height="292"><div class="lbl">CAD Software</div></div>
+        <div class="wf-arrow" aria-hidden="true"><svg viewBox="0 0 70 24"><path vector-effect="non-scaling-stroke" d="M3 12h60M52 3l11 9-11 9"/></svg></div>
+        <div class="wf-step"><img src="static/images/wf/wf_format.png" alt="CAD design and data format: command sequences and CadQuery are crossed out, STEP is checked" width="504" height="292"><div class="lbl">CAD Design &amp; Data Format</div></div>
+        <div class="wf-arrow" aria-hidden="true"><svg viewBox="0 0 70 24"><path vector-effect="non-scaling-stroke" d="M3 12h60M52 3l11 9-11 9"/></svg></div>
+        <div class="wf-step"><img src="static/images/wf/wf_mfg.png" alt="Manufacturing: robot arms, laser cutting, CNC and 3D printing" width="355" height="292"><div class="lbl">Manufacturing</div></div>
+      </div>
+      <p class="caption"><b>The CAD workflow from design to manufacturing.</b> Command sequences and CadQuery scripts must be replayed by a specific CAD kernel. STEP is the neutral B-rep format that downstream CAD/CAM and manufacturing pipelines actually consume.</p>
+    </div>
+
+    <div class="pair">
+      <div class="card">
+        <h3>A universal, manufacturing-ready target</h3>
+        <p class="lead" style="margin:0">Prior text-to-CAD work generates command sequences or CadQuery scripts. These are tied to a particular CAD kernel and usually leave out complex operations such as fillets or free-form surfaces. STEP is an engine-agnostic B-rep standard that encodes complete topology and geometry and plugs straight into industrial pipelines, yet generating it directly from language had not been explored.</p>
+      </div>
+      <div class="card">
+        <h3>But STEP is hard for LLMs</h3>
+        <div class="challenge"><div class="ic">1</div><p><b>Graph, not sequence.</b> A STEP file is a graph of entities linked by identifiers, with non-sequential dependencies that clash with left-to-right autoregressive decoding.</p></div>
+        <div class="challenge"><div class="ic">2</div><p><b>Brittle syntax.</b> A single wrong entity order or ID reference can make the whole file invalid.</p></div>
+        <div class="challenge" style="margin:0"><div class="ic">3</div><p><b>Geometry matters.</b> A file that parses is not enough: the reconstructed solid must match the described shape.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Method -->
+<section id="method">
+  <div class="wrap">
+    <p class="eyebrow">Method</p>
+    <h2>The STEP-LLM framework</h2>
+    <p class="lead">Three stages: build a caption–STEP dataset in an LLM-friendly order, fine-tune with retrieval, then align geometry with reinforcement learning. Select any module to see how it works.</p>
+
+    <div class="fw" role="group" aria-label="Framework modules">
+      <div class="stage st1">
+        <h3><span class="n">1</span>Data preprocessing</h3>
+        <div class="mods">
+          <button class="mod" type="button" data-m="caption" aria-pressed="false"><span class="dotc"></span><span>STEP file annotation<span class="k">Render 9 views, caption with GPT-4o</span></span></button>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <button class="mod" type="button" data-m="dfs" aria-pressed="false"><span class="dotc"></span><span>DFS reserialization<span class="k">DAG to locality-preserving tree</span></span></button>
+        </div>
+      </div>
+      <div class="stage st2">
+        <h3><span class="n">2</span>SFT with RAG</h3>
+        <div class="mods">
+          <button class="mod" type="button" data-m="rag" aria-pressed="false"><span class="dotc"></span><span>Retrieval module<span class="k">Sentence Transformer + FAISS</span></span></button>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <button class="mod" type="button" data-m="prompt" aria-pressed="false"><span class="dotc"></span><span>Training data<span class="k">Caption + retrieved STEP → target STEP</span></span></button>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <button class="mod" type="button" data-m="sft" aria-pressed="false"><span class="dotc"></span><span>STEP-LLM fine-tuning<span class="k">LoRA on 3B models</span></span></button>
+        </div>
+      </div>
+      <div class="stage st3">
+        <h3><span class="n">3</span>RL alignment</h3>
+        <div class="mods">
+          <button class="mod" type="button" data-m="grpo" aria-pressed="false"><span class="dotc"></span><span>GRPO<span class="k">Policy vs. frozen reference</span></span></button>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <button class="mod" type="button" data-m="reward" aria-pressed="false"><span class="dotc"></span><span>Reward design<span class="k">Scaled Chamfer Distance</span></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="hint-row">
+      <p class="hint">The modules play in order on their own. Pick any module to jump to it, and hover over the details below to pause.</p>
+      <button class="replay" type="button" id="fw-toggle" aria-pressed="false">❚❚ Pause</button>
+    </div>
+
+    <div class="card" style="margin-top: 14px;">
+      <div class="detail" id="fw-detail" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Results -->
+<section id="results" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">Evaluation</p>
+    <h2>Results</h2>
+    <p class="lead">Evaluated on a held-out set of 2,056 caption–STEP pairs. <b>CR</b>: completion rate (file ends with <code>END-ISO-10303-21;</code>). <b>RR</b>: renderability rate (OpenCASCADE builds a valid, meshable solid). <b>MSCD</b>: median scaled Chamfer distance, lower is better. <b>AEC</b>: average entity count, closer to ground truth is better. Hover over or tap any underlined metric name in the tables to see what it means.</p>
+
+    <div class="stats" id="stats">
+      <div class="stat"><div class="v"><span data-count="7.5" data-dec="1">7.5</span><small>×</small></div><div class="k">lower MSCD than Text2CAD<br>(3.99 → 0.53)</div></div>
+      <div class="stat"><div class="v"><span data-count="0.098" data-dec="3">0.098</span></div><div class="k">MSCD after GRPO<br>(5.4× lower than SFT)</div></div>
+      <div class="stat"><div class="v"><span data-count="95.2" data-dec="1">95.2</span><small>%</small></div><div class="k">of generated STEP files<br>render as valid solids</div></div>
+      <div class="stat"><div class="v"><span data-count="241" data-dec="0">241</span></div><div class="k">average entities<br>(ground truth 266, Text2CAD 390)</div></div>
+    </div>
+
+    <div class="result-block" style="margin-top: 0;">
+      <h3>Comparison with Text2CAD</h3>
+      <p class="takeaway">STEP-LLM keeps renderability comparable to Text2CAD while reaching a far lower median scaled Chamfer distance, and its entity counts follow the human-designed range.</p>
+      <div class="pair">
+        <div class="card">
+          <div class="scroll">
+            <table>
+              <caption>Table I. <span>Held-out set, 2,056 samples.</span></caption>
+              <thead><tr><th>Method</th><th><button class="mt" type="button" data-k="RR">RR</button> (%) ↑</th><th><button class="mt" type="button" data-k="MSCD">MSCD</button> ↓</th><th><button class="mt" type="button" data-k="AEC">AEC</button></th></tr></thead>
+              <tbody>
+                <tr><td>Text2CAD</td><td class="best">98.38</td><td>3.99</td><td>390.41</td></tr>
+                <tr class="ours"><td>STEP-LLM</td><td>95.18</td><td class="best">0.53</td><td class="best">240.99</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="scroll" style="margin-top: 22px;">
+            <table>
+              <caption>Table II. <span>Entity count statistics.</span></caption>
+              <thead><tr><th>Method</th><th><button class="mt" type="button" data-k="AVG">Avg.</button></th><th><button class="mt" type="button" data-k="MIN">Min</button></th><th><button class="mt" type="button" data-k="MAX">Max</button></th></tr></thead>
+              <tbody>
+                <tr><td>Ground truth</td><td>265.64</td><td>47</td><td>477</td></tr>
+                <tr><td>Text2CAD</td><td>390.41</td><td>50</td><td>3665</td></tr>
+                <tr class="ours"><td>STEP-LLM</td><td>240.99</td><td>47</td><td>989</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tnote push">Ground-truth AEC is 265.64. Text2CAD exports STEP through a CAD kernel, which enforces syntax and slightly raises its renderability; STEP-LLM writes STEP directly, a stricter setting.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size: 1rem;">Entity count distribution</h3>
+          <div class="legend"><span><i style="background: var(--t2c)"></i>Text2CAD</span><span><i style="background: var(--ours)"></i>STEP-LLM</span><span><i style="background: var(--gt)"></i>Ground truth</span></div>
+          <svg class="chart" id="dist-chart" role="img" aria-label="Grouped bar chart of the share of generated STEP files in each entity count bin for Text2CAD, STEP-LLM and ground truth"></svg>
+          <p class="tnote push">Share of files per entity-count bin. Text2CAD puts 13.4% of its files above 500 entities, where no ground-truth file lies.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-block">
+      <h3>Ablations and RL refinement</h3>
+      <p class="takeaway">Every stage helps: RAG drives completeness and renderability, DFS reserialization improves accuracy, and GRPO cuts geometric error by a further 5×.</p>
+      <div class="pair">
+        <div class="card">
+          <div class="scroll">
+            <table>
+              <caption>Table III. <span>Reserialization, RAG and backbone.</span></caption>
+              <thead><tr><th>Setting</th><th><button class="mt" type="button" data-k="CR">CR</button> ↑</th><th><button class="mt" type="button" data-k="RR">RR</button> ↑</th><th><button class="mt" type="button" data-k="MSCD">MSCD</button> ↓</th></tr></thead>
+              <tbody>
+                <tr class="ours"><td>Llama · DFS · RAG (full)</td><td>0.97</td><td class="best">0.95</td><td class="best">0.53</td></tr>
+                <tr><td>Llama · no DFS · RAG</td><td>0.91</td><td>0.76</td><td>0.95</td></tr>
+                <tr><td>Llama · DFS · no RAG</td><td>0.84</td><td>0.13</td><td>0.61</td></tr>
+                <tr><td>Qwen · DFS · RAG</td><td class="best">0.99</td><td>0.94</td><td>0.59</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tnote push">All settings were trained for the same number of optimizer steps.</p>
+        </div>
+        <div class="card">
+          <div class="scroll">
+            <table>
+              <caption>Table IV. <span>RL refinement on Llama-3.2-3B-Instruct.</span></caption>
+              <thead><tr><th>Model</th><th><button class="mt" type="button" data-k="CR">CR</button> ↑</th><th><button class="mt" type="button" data-k="RR">RR</button> ↑</th><th><button class="mt" type="button" data-k="MSCD">MSCD</button> ↓</th></tr></thead>
+              <tbody>
+                <tr><td>STEP-LLM (SFT)</td><td>0.97</td><td class="best">0.95</td><td>0.53</td></tr>
+                <tr class="ours"><td>STEP-LLM-GRPO</td><td class="best">0.99</td><td>0.92</td><td class="best">0.098</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tnote push">80 GRPO steps on 4× H100. The small RR drop reflects the push toward finer geometric detail. CR and RR are fractions in Tables III and IV.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 22px;">
+        <h3 style="font-size: 1rem; margin-bottom: 14px;">Median scaled Chamfer distance (<button class="mt" type="button" data-k="MSCD">MSCD</button>) across all settings (lower is better)</h3>
+        <div class="hbars" id="hbars"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="resources">
+  <div class="wrap">
+    <p class="eyebrow">Open source</p>
+    <h2>Code, models and data</h2>
+    <p class="lead">Training, inference and evaluation code is on GitHub. We release three LoRA adapters (about 150 MB each), the caption files, and rendered multi-view images of the ABC STEP files.</p>
+    <div class="res">
+      <a class="card" href="https://huggingface.co/JasonShiii/step-llm-llama3b"><span class="tag">Model · RAG</span><h3>step-llm-llama3b</h3><p style="margin:0">Llama-3.2-3B-Instruct base, used with retrieval.</p></a>
+      <a class="card" href="https://huggingface.co/JasonShiii/step-llm-llama3b-no_rag"><span class="tag">Model · no RAG</span><h3>step-llm-llama3b-no_rag</h3><p style="margin:0">Llama-3.2-3B-Instruct base, no retrieval database needed.</p></a>
+      <a class="card" href="https://huggingface.co/JasonShiii/step-llm-qwen3b"><span class="tag">Model · RAG</span><h3>step-llm-qwen3b</h3><p style="margin:0">Qwen2.5-3B base, used with retrieval.</p></a>
+      <a class="card" href="https://huggingface.co/datasets/JasonShiii/STEP-LLM-dataset"><span class="tag">Dataset</span><h3>STEP-LLM-dataset</h3><p style="margin:0">Rendered multi-view images of the ABC STEP files. The captions are in the code repo.</p></a>
+      <a class="card" href="https://github.com/JasonShiii/STEP-LLM"><span class="tag">Code</span><h3>JasonShiii/STEP-LLM</h3><p style="margin:0">Data preparation, LoRA training, generation and evaluation.</p></a>
+      <a class="card" href="https://deep-geometry.github.io/abc-dataset/"><span class="tag">Source data</span><h3>ABC Dataset</h3><p style="margin:0">The CAD model collection our STEP files come from.</p></a>
+    </div>
+  </div>
+</section>
+
+<section id="citation" class="alt">
+  <div class="wrap narrow">
+    <p class="eyebrow">Reference</p>
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" type="button" id="copy-bib">Copy</button>
+<pre id="bibtex">@article{shi2026step,
+  title={Step-llm: Generating cad step models from natural language with large language models},
+  author={Shi, Xiangyu and Ding, Junyang and Zhao, Xu and Zhan, Sinong and Mohapatra, Payal and Quispe, Daniel and Welbeck, Kojo and Cao, Jian and Chen, Wei and Guo, Ping and others},
+  journal={arXiv preprint arXiv:2601.12641},
+  year={2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>This work was supported in part by the U.S. National Science Foundation grants 2328032, 2324936 and 2328973.</p>
+    <p>Northwestern University · <a href="https://jasonshiii.github.io/">Xiangyu Shi</a> · Page layout inspired by the <a href="https://nerfies.github.io/">Nerfies</a> project page.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const wait = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // Run fn once when el scrolls into view
+  function whenVisible(el, fn, threshold) {
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    const io = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) { io.disconnect(); fn(); break; }
+    }, { threshold: threshold == null ? 0.3 : threshold });
+    io.observe(el);
+  }
+
+  /* ---------- Gallery ---------- */
+  const ROWS = [
+    { p: 'a cube', k: 'r1' },
+    { p: 'a round flat plate', k: 'r2' },
+    { p: 'a hollow cylinder', k: 'r3', noT2C: true },
+    { p: 'a 90-degree pipe elbow connector', k: 'r4' },
+    { p: 'a bolt with a hexagonal socket head and a cylindrical shaft', k: 'r5' }
+  ];
+  const gal = $('#gallery');
+  const img = (src, alt) => `<img src="static/images/gallery/${src}.png" alt="${alt}" loading="lazy">`;
+  gal.insertAdjacentHTML('beforeend', ROWS.map(r => `
+    <div class="row">
+      <div class="pc">“${r.p}”</div>
+      <div class="cell">${r.noT2C ? '<div class="none">No shape shown in the paper</div>' : img(r.k + '_text2cad', 'Text2CAD output for ' + r.p)}</div>
+      <div class="cell">${img(r.k + '_norag', 'STEP-LLM without RAG output for ' + r.p)}</div>
+      <div class="cell ours">${img(r.k + '_stepllm', 'STEP-LLM output for ' + r.p)}</div>
+    </div>`).join(''));
+  whenVisible(gal, async () => {
+    for (const row of $$('.row', gal)) { row.classList.add('in'); await wait(220); }
+  }, 0.15);
+
+  /* ---------- Workflow animation ---------- */
+  const wf = $('#wf');
+  let wfRun = 0;
+  async function playWorkflow() {
+    const id = ++wfRun;
+    const parts = Array.from(wf.children);
+    parts.forEach(p => p.classList.remove('on'));
+    await wait(250);
+    for (const p of parts) {
+      if (id !== wfRun) return;
+      p.classList.add('on');
+      await wait(p.classList.contains('wf-arrow') ? 420 : 560);
+    }
+  }
+  whenVisible(wf, playWorkflow, 0.35);
+  $('#wf-replay').addEventListener('click', playWorkflow);
+
+  /* ---------- Framework explorer ---------- */
+  const STAGE = {
+    1: { name: 'Stage 1 · Data preprocessing', bg: 'var(--sand)', fg: '#b4622d' },
+    2: { name: 'Stage 2 · SFT with RAG', bg: 'var(--teal-soft)', fg: '#2f7a72' },
+    3: { name: 'Stage 3 · RL alignment', bg: 'var(--violet-soft)', fg: 'var(--violet)' }
+  };
+  /* ----- Artwork helpers: elements redrawn from the authors' framework figure ----- */
+  const IMG = 'static/images/fw/';
+  const doc = (w, x, y) => `<g transform="translate(${x || 0},${y || 0}) scale(${(w || 46) / 60})"><path d="M4 4H40L56 20V72H4Z" fill="#fff" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/><path d="M40 4V20H56" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="round"/><g stroke="#111" stroke-width="3.6" stroke-linecap="round"><path d="M13 29H47M13 36.5H47M13 44H47M13 51.5H47M13 59H47M13 66H36"/></g></g>`;
+  const docSVG = w => `<svg viewBox="0 0 60 76" width="${w}" height="${w * 76 / 60}" aria-hidden="true">${doc(60)}</svg>`;
+  const peachArrow = (w) => `<svg viewBox="0 0 74 28" width="${w || 74}" height="${(w || 74) * 28 / 74}" aria-hidden="true"><path d="M0 8H52V0L74 14L52 28V20H0Z" fill="#f9cdac"/></svg>`;
+  const llmBox = (img, title, sub, badge, small) => `<div class="llm${small ? ' sm' : ''}"><img src="${IMG}${img}" alt="" width="${small ? 67 : 105}" height="${small ? 52 : 84}"><div><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${badge ? `<i aria-hidden="true">${badge}</i>` : ''}</div>`;
+  const reveal = async (els, ms, live) => { for (const e of els) { if (!live()) return; e.classList.add('on'); await wait(ms); } };
+
+  const MODS = {
+    caption: {
+      stage: 1, title: 'STEP file annotation',
+      text: 'Each STEP file from the ABC dataset is rendered and captioned, giving the paired caption–STEP data that supervises generation.',
+      facts: [
+        'Source: ABC dataset, over one million B-rep models exported as STEP',
+        '9 views per model at 1200×1200, orthographic and perspective',
+        'GPT-4o first judges whether a model is describable, then writes a caption',
+        'Tailored prompts stress salient geometry (symmetry, through holes, fillets) and real-world categories',
+        'About 40K caption–STEP pairs in total'
+      ],
+      viz: () => `
+        <div class="pp ann">
+          <figure class="raw step-in">${docSVG(54)}<figcaption>Raw STEP File</figcaption></figure>
+          <div class="parrow step-in"><span>Rendering</span>${peachArrow(66)}</div>
+          <div class="nutgrid" id="nuts">${['00', '01', '02', '10', '11', '12', '20', '21', '22'].map(k => `<img src="${IMG}nut${k}.png" alt="" width="58" height="58">`).join('')}</div>
+          <div class="parrow step-in"><span>Captioning</span>${peachArrow(66)}</div>
+          <div class="gptcol step-in"><div class="gptrow"><img src="${IMG}gpt.png" alt="" width="58" height="58"><b>GPT-4o</b></div></div>
+          <pre class="cap-json" id="json"> </pre>
+        </div>
+        <p class="viz-note">Example from the paper: a hexagonal nut rendered in nine views and captioned by GPT-4o.</p>`,
+      init: async (live) => {
+        const steps = $$('#fw-detail .step-in');
+        await reveal(steps.slice(0, 2), 260, live);
+        await reveal($$('#nuts img'), 90, live);
+        await reveal(steps.slice(2), 300, live);
+        const out = $('#json');
+        const parts = [['"isDescribable"', 'k'], [': ', ''], ['true', 'v'], [',\n', ''], ['"caption"', 'k'], [': ', ''], ['"A hexagonal nut with a central hole"', 's']];
+        let done = '';
+        for (const [t, c] of parts) {
+          for (let i = 1; i <= t.length; i++) {
+            if (!live()) return;
+            out.innerHTML = done + (c ? `<span class="${c}">${t.slice(0, i)}</span>` : t.slice(0, i));
+            if (!RM) await new Promise(r => setTimeout(r, 16));
+          }
+          done += c ? `<span class="${c}">${t}</span>` : t;
+        }
+        out.innerHTML = done;
+      }
+    },
+    dfs: {
+      stage: 1, title: 'DFS-based reserialization',
+      text: 'A STEP file is a directed acyclic graph of entities that reference each other by ID, so related lines can sit far apart. We parse it into trees, prune repeated references and write it out depth-first, so every branch becomes a short, local run of lines.',
+      facts: [
+        'Each entity becomes a node; its children are the entities it references',
+        'Depth-first traversal keeps each branch contiguous and removes forward references',
+        'Pruning keeps each reference relationship once (faded branches), preventing entity explosion',
+        'IDs are renumbered sequentially and floats rounded, topology unchanged',
+        'Lightweight /* … */ annotations (child counts, branch depth) guide the model across branch switches'
+      ],
+      viz: () => `
+        <svg id="dfs-svg" viewBox="0 0 865 285" style="width:100%;height:auto" role="img" aria-label="Animation: a STEP entity graph is parsed into trees, pruned and reordered into a depth-first tree"></svg>
+        <div><button class="replay" type="button" id="dfs-play">↻ Replay</button></div>
+        <p class="viz-note">Numbers are entity IDs in the STEP file. Faded dashed branches are repeated references removed by pruning.</p>`,
+      init: (live) => dfsAnim(live)
+    },
+    rag: {
+      stage: 2, title: 'Retrieval module',
+      text: 'For each input caption, the system retrieves the most semantically similar caption and its STEP file from an external database, grounding generation in a related, valid example.',
+      facts: [
+        'Captions embedded with a SentenceTransformer',
+        'FAISS index with cosine-similarity nearest-neighbor search',
+        'The top match (caption + STEP file) is added to the prompt',
+        'Reduces reliance on memorization and improves structural consistency'
+      ],
+      viz: () => `<svg id="rag-svg" viewBox="0 0 555 390" style="width:100%;height:auto" role="img" aria-label="Retrieval module: the input caption is embedded by a Sentence Transformer and matched against an external STEP-caption dataset to return a relevant STEP file"></svg>`,
+      init: (live) => ragViz(live)
+    },
+    prompt: {
+      stage: 2, title: 'Training data',
+      text: 'During SFT the prompt carries the caption and the retrieved STEP file, while the target stays the ground-truth STEP file for the original caption. The model gets structural cues but must still reproduce the right object.',
+      facts: [
+        'The retrieved file gives syntax and structure hints',
+        'The target is always the ground truth for the input caption',
+        'RAG and no-RAG variants use different templates and are not interchangeable'
+      ],
+      viz: () => `
+        <div class="td" id="tmpl">
+          <h4>Training Data</h4>
+          <div><b>System</b>: Given the object description and relevant retrieved CAD data, generate the corresponding STEP file</div>
+          <div><b>caption</b>: <span class="c-teal">Input Caption</span></div>
+          <div><b>retrieved step file</b>: <span class="c-blue">Relevant STEP File</span></div>
+          <div><b>output</b>: <span class="c-orange">Ground Truth STEP File</span></div>
+        </div>
+        <div class="tdown step-in" aria-hidden="true"><svg viewBox="0 0 40 34" width="34" height="29"><path d="M12 0H28V16H40L20 34L0 16H12Z" fill="#8fc5bd"/></svg></div>
+        <div class="step-in">${llmBox('brain.png', 'STEP-LLM')}</div>`,
+      init: async (live) => {
+        await reveal($$('#tmpl div'), 360, live);
+        await reveal($$('#fw-detail .step-in'), 300, live);
+      }
+    },
+    sft: {
+      stage: 2, title: 'STEP-LLM fine-tuning',
+      text: 'Compact open models learn STEP grammar and the mapping from captions to geometry. Training focuses on files under 500 entities: longer files repeat entities like CARTESIAN_POINT and push models into loops.',
+      facts: [
+        'Backbones: Llama-3.2-3B-Instruct (chosen) and Qwen2.5-3B',
+        'LoRA fine-tuning with Unsloth',
+        'Effective batch size 16, AdamW (8-bit), lr 2e-4 with linear decay, 5% warm-up',
+        '10 epochs on a single NVIDIA A100'
+      ],
+      viz: () => `
+        ${llmBox('brain.png', 'STEP-LLM', 'Llama-3.2-3B-Instruct + LoRA')}
+        <div class="kv">
+          <div><b>14,396</b>caption–STEP training pairs</div>
+          <div><b>&lt; 500</b>entities per file</div>
+          <div><b>3B</b>parameter backbones</div>
+          <div><b>1× A100</b>10 epochs</div>
+        </div>
+        <div>
+          <div style="font-size:.85rem;color:var(--ink-2);margin-bottom:6px">Entity range used for SFT</div>
+          <div class="entity-bar"><div id="eb-in" style="width:0;background:var(--teal-soft);color:#2f7a72;transition:width .9s ease">0–500: trained</div><div style="flex:1;background:#f1f5f9;color:var(--ink-3)">500–1000: excluded</div></div>
+        </div>`,
+      init: async (live) => { await wait(100); if (live()) $('#eb-in').style.width = '50%'; }
+    },
+    grpo: {
+      stage: 3, title: 'Group Relative Policy Optimization',
+      text: 'Starting from the SFT checkpoint, the policy samples a group of STEP files per caption, with the retrieved example in context. Each sample is scored by the geometric reward, samples that beat the group average are reinforced, and a KL term keeps the policy close to the frozen reference.',
+      facts: [
+        'Cold start from the Llama-3.2-3B-Instruct SFT checkpoint',
+        'Batch size 8, 8 sampled responses per prompt',
+        'KL coefficient 0.02, entropy coefficient 0.005, lr 3e-6',
+        '80 optimization steps on 4× NVIDIA H100'
+      ],
+      viz: () => `
+        <div class="grpo-wrap">
+          <svg id="grpo-svg" viewBox="0 0 240 420" role="img" aria-label="GRPO: the retrieval module feeds the caption and a retrieved STEP file to the trainable policy model; GRPO compares it with the frozen reference model"></svg>
+          <div class="grpo-side">
+            <div style="font-size:.85rem;color:var(--ink-2)"><span class="illu">Illustration, not real data</span> 8 sampled STEP files for <span style="font-family:var(--mono)">"A cube"</span>, scored by the reward</div>
+            <div class="samples" id="samples"><div class="meanline" id="meanline"><span>group mean</span></div></div>
+            <p class="viz-note">Made-up reward values that only show how GRPO works: green samples beat the group mean and are reinforced, red ones are discouraged. The paper reports no per-sample rewards.</p>
+          </div>
+        </div>`,
+      init: (live) => grpoViz(live)
+    },
+    reward: {
+      stage: 3, title: 'Reward design: scaled Chamfer distance',
+      text: 'Both STEP files are meshed, sampled into point clouds and aligned, so the reward measures shape rather than position, rotation or size. The scaled distance becomes a reward through a piecewise-linear ramp, which avoids sparse rewards.',
+      facts: [
+        'Alignment: center alignment, FPFH + RANSAC global registration, then ICP',
+        'SCD = CD / (scale factor)², with scale = RMS distance of ground-truth points from their centroid',
+        'Reward is 1 when SCD ≤ 0.01, 0 when SCD ≥ 0.5, and linear in between'
+      ],
+      viz: () => `
+        <svg id="rd-svg" viewBox="0 0 425 440" style="width:100%;max-width:440px;height:auto;align-self:center" role="img" aria-label="Reward design: generated and ground-truth STEP files are turned into meshes and point clouds, aligned in several stages, scale-normalized and compared by scaled Chamfer distance"></svg>
+        <svg id="rw-svg" viewBox="0 0 420 174" style="width:100%;height:auto" role="img" aria-label="Reward as a function of scaled Chamfer distance"></svg>
+        <div class="slider-row"><label for="rw-in">Drag SCD</label><input id="rw-in" type="range" min="0" max="1000" value="350"><span class="readout" id="rw-out"></span></div>`,
+      init: (live) => { rewardDesign(live); rewardViz(live); }
+    }
+  };
+  const ORDER = Object.keys(MODS);
+  const detail = $('#fw-detail');
+  let token = 0, current = null, touched = false;
+
+  function select(key, focus) {
+    const m = MODS[key]; const st = STAGE[m.stage];
+    const my = ++token; const live = () => my === token;
+    current = key;
+    $$('.mod').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === key)));
+    if (focus) $(`.mod[data-m="${key}"]`).focus();
+    detail.innerHTML = `
+      <div class="fade-in">
+        <span class="tag" style="background:${st.bg};color:${st.fg}">${st.name}</span>
+        <h3 style="font-size:1.3rem">${m.title}</h3>
+        <p class="lead">${m.text}</p>
+        <ul>${m.facts.map(f => `<li>${f}</li>`).join('')}</ul>
+      </div>
+      <div class="viz fade-in">${m.viz()}</div>`;
+    Promise.resolve(m.init(live)).catch(() => {});
+  }
+  $$('.mod').forEach(b => {
+    b.addEventListener('click', () => { touched = true; select(b.dataset.m); });
+    b.addEventListener('keydown', e => {
+      const fwd = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+      const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+      if (!fwd && !back) return;
+      e.preventDefault(); touched = true;
+      const i = ORDER.indexOf(b.dataset.m);
+      select(ORDER[(i + (fwd ? 1 : -1) + ORDER.length) % ORDER.length], true);
+    });
+  });
+  select('caption');
+  /* Auto-advance: 6 s per module (8 s for the longer animations); pauses on hover, focus, off-screen or by the button */
+  const BASE = 6000, DWELL = { dfs: 8000, grpo: 8000, reward: 8000 };
+  const bigCard = detail.closest('.card');
+  const toggle = $('#fw-toggle');
+  $$('.mod').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="prog" aria-hidden="true"></span>'));
+  let elapsed = 0, last = null, hover = false, focusIn = false, inView = false, userPaused = RM, seen = false;
+  const setToggle = () => { toggle.textContent = userPaused ? '▶ Play' : '❚❚ Pause'; toggle.setAttribute('aria-pressed', String(userPaused)); toggle.setAttribute('aria-label', userPaused ? 'Resume automatic module rotation' : 'Pause automatic module rotation'); };
+  setToggle();
+  const running = () => inView && !hover && !focusIn && !userPaused && !document.hidden;
+  const setProg = k => { $$('.mod .prog').forEach(p => { p.style.width = p.parentElement.dataset.m === current ? (k * 100) + '%' : '0'; }); };
+  const restart = () => { elapsed = 0; setProg(0); };
+  function tick(now) {
+    if (last === null) last = now;
+    const dt = Math.min(now - last, 100); last = now;
+    if (running()) {
+      elapsed += dt;
+      const d = DWELL[current] || BASE;
+      setProg(Math.min(1, elapsed / d));
+      if (elapsed >= d) { const i = ORDER.indexOf(current); select(ORDER[(i + 1) % ORDER.length]); restart(); }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  $$('.mod').forEach(b => { b.addEventListener('click', restart); b.addEventListener('keydown', () => setTimeout(restart, 0)); });
+  bigCard.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+  bigCard.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hover = false; });
+  bigCard.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') restart(); });
+  bigCard.addEventListener('focusin', () => { focusIn = true; });
+  bigCard.addEventListener('focusout', () => { focusIn = false; });
+  toggle.addEventListener('click', () => { userPaused = !userPaused; setToggle(); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => {
+      for (const e of es) {
+        inView = e.isIntersecting;
+        if (inView && !seen) { seen = true; if (!touched) { select('caption'); restart(); } }
+      }
+    }, { threshold: 0.35 }).observe(bigCard);
+  } else { inView = true; }
+
+  /* DFS: DAG -> parsed trees -> pruned, reordered tree (the authors' Fig. 2 example) */
+  function dfsAnim(live) {
+    const svg = $('#dfs-svg');
+    const N = (id, x, y, f) => ({ id, x, y, f });
+    const dag = { n: [N(1, 30, 95), N(3, 100, 131), N(4, 143, 71), N(5, 183, 138), N(2, 40, 200), N(6, 145, 200)], e: [[0, 1], [0, 5], [1, 2], [1, 4], [3, 2], [3, 5], [5, 4], [5, 1]] };
+    const tA = { n: [N(5, 365, 53), N(6, 340, 115), N(4, 390, 115), N(2, 313, 170), N(3, 370, 170), N(2, 350, 226), N(4, 393, 226)], e: [[0, 1], [0, 2], [1, 3], [1, 4], [4, 5], [4, 6]] };
+    const tB = { n: [N(1, 465, 50), N(3, 440, 115), N(6, 492, 115), N(2, 422, 170, 1), N(4, 457, 170, 1), N(3, 498, 170, 1), N(2, 545, 170, 1), N(2, 482, 226, 1), N(4, 518, 226, 1)], e: [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6], [5, 7], [5, 8]] };
+    const tC = { n: [N(1, 705, 38), N(2, 678, 106), N(5, 730, 106), N(3, 653, 161), N(4, 710, 161), N(3, 680, 218), N(5, 738, 218)], e: [[0, 1], [0, 2], [1, 3], [1, 4], [4, 5], [4, 6]] };
+    const tD = { n: [N(6, 800, 36), N(4, 775, 106), N(2, 830, 106)], e: [[0, 1], [0, 2]] };
+    const R = 17;
+    const graph = (g, cls) => {
+      let s = `<g class="dg ${cls}">`;
+      for (const [a, b] of g.e) {
+        const p = g.n[a], q = g.n[b], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), f = q.f;
+        s += `<line x1="${p.x + dx / d * R}" y1="${p.y + dy / d * R}" x2="${q.x - dx / d * (R + 3)}" y2="${q.y - dy / d * (R + 3)}" stroke="#dd7059" stroke-width="2.4" marker-end="url(#ahd)"${f ? ' opacity=".35" stroke-dasharray="5 4"' : ''}/>`;
+      }
+      g.n.forEach((p, i) => { s += `<g class="nd" style="transition-delay:${i * 70}ms" transform="translate(${p.x},${p.y})"${p.f ? ' opacity=".4"' : ''}><circle r="${R}" fill="#f8cdac" stroke="#dd7059" stroke-width="2.4"${p.f ? ' stroke-dasharray="4 3"' : ''}/><text text-anchor="middle" dy="6" font-size="18" font-weight="600" fill="#c4553d" font-family="Inter, sans-serif">${p.id}</text></g>`; });
+      return s + '</g>';
+    };
+    const fat = (x, y, w, label, cls) => `<g class="dg ${cls}"><text x="${x + w / 2}" y="${y - 22}" text-anchor="middle" font-size="15" fill="#1e293b" font-family="Inter, sans-serif">${label[0]}</text>${label[1] ? `<text x="${x + w / 2}" y="${y - 40}" text-anchor="middle" font-size="15" fill="#1e293b" font-family="Inter, sans-serif">${label[1]}</text>` : ''}<path d="M${x} ${y - 7}H${x + w - 20}V${y - 15}L${x + w} ${y}L${x + w - 20} ${y + 15}V${y + 7}H${x}Z" fill="#f9cdac"/></g>`;
+    svg.innerHTML = `
+      <defs><marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dd7059"/></marker></defs>
+      <rect x="0" y="0" width="865" height="285" rx="30" fill="#fef4ec"/>
+      ${graph(dag, 's1')}
+      <text class="dg s1" x="16" y="268" font-size="20" font-weight="700" fill="#111" font-family="Inter, sans-serif">DAG Structure</text>
+      ${fat(222, 135, 74, ['Parsing'], 's2')}
+      ${graph(tA, 's3')}${graph(tB, 's3')}
+      ${fat(565, 135, 78, ['Reordering', 'Pruning &'], 's4')}
+      ${graph(tC, 's5')}${graph(tD, 's5')}
+      <text class="dg s5" x="755" y="268" text-anchor="middle" font-size="20" font-weight="700" fill="#111" font-family="Inter, sans-serif">Tree Structure</text>`;
+    let runId = 0;
+    async function run() {
+      const mine = ++runId; const ok = () => live() && mine === runId;
+      $$('.dg', svg).forEach(g => g.classList.remove('on'));
+      await wait(150);
+      for (const s of ['s1', 's2', 's3', 's4', 's5']) {
+        if (!ok()) return;
+        $$('.' + s, svg).forEach(g => g.classList.add('on'));
+        await wait(s === 's1' || s === 's3' ? 1100 : 500);
+      }
+    }
+    $('#dfs-play').addEventListener('click', run);
+    run();
+  }
+
+  /* Retrieval module, redrawn from the authors' figure */
+  function ragViz(live) {
+    const svg = $('#rag-svg');
+    const T = (x, y, t, o) => `<text x="${x}" y="${y}" text-anchor="${(o && o.a) || 'middle'}" font-size="${(o && o.s) || 19}" font-weight="${(o && o.w) || 700}" fill="${(o && o.c) || '#111'}" font-family="${(o && o.f) || 'Inter, sans-serif'}">${t}</text>`;
+    const cyl = (x, y) => `<g transform="translate(${x},${y})"><path d="M0 12C0 3 70 3 70 12V50C70 59 0 59 0 50Z" fill="#e5f0ee" stroke="#166081" stroke-width="6.5" stroke-linejoin="round"/><path d="M0 12C0 21 70 21 70 12M0 25C0 34 70 34 70 25M0 38C0 47 70 47 70 38" fill="none" stroke="#166081" stroke-width="6.5"/></g>`;
+    const arr = (d, id) => `<path class="flow" id="${id}" d="${d}" fill="none" stroke="#528581" stroke-width="3" marker-end="url(#aht)"/>`;
+    svg.innerHTML = `
+      <defs><marker id="aht" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#528581"/></marker></defs>
+      <rect x="0" y="0" width="555" height="390" rx="28" fill="#e5f0ee"/>
+      ${T(22, 34, 'Retrieval Module', { a: 'start', c: '#427673', s: 21 })}
+      <polygon points="55,62 225,62 250,162 30,162" fill="#b2d3ce" stroke="#528581" stroke-width="2"/>
+      ${T(140, 104, 'Sentence', { c: '#427673', s: 22 })}${T(140, 134, 'Transformer', { c: '#427673', s: 22 })}
+      ${cyl(430, 26)}${cyl(400, 46)}${cyl(368, 66)}
+      ${T(460, 158, 'External Paired', { s: 18 })}${T(460, 182, 'STEP-caption Dataset', { s: 18 })}
+      <rect x="6" y="216" width="386" height="160" rx="22" fill="#d3e4e1"/>
+      ${T(34, 262, '"A hexagonal nut', { a: 'start', s: 17, w: 400, c: '#333', f: 'JetBrains Mono, monospace' })}${T(34, 288, 'with a central hole"', { a: 'start', s: 17, w: 400, c: '#333', f: 'JetBrains Mono, monospace' })}
+      ${doc(52, 276, 228)}
+      ${T(128, 338, 'Input Caption', { c: '#427673' })}
+      ${T(306, 338, 'Ground Truth', { c: '#c68442' })}${T(306, 362, 'STEP File', { c: '#c68442' })}
+      <g id="rel" class="rel">${doc(54, 442, 236)}${T(470, 338, 'Relevant', { c: '#497ac2' })}${T(470, 362, 'STEP File', { c: '#497ac2' })}</g>
+      ${arr('M140 214V170', 'f1')}${arr('M232 112H356', 'f2')}${arr('M466 194V226', 'f3')}`;
+    const flows = ['#f1', '#f2', '#f3'].map(s => $(s, svg));
+    flows.forEach(p => { const L = p.getTotalLength ? p.getTotalLength() : 140; p.style.strokeDasharray = L; p.style.strokeDashoffset = RM ? 0 : L; p.style.transition = 'stroke-dashoffset .6s ease'; });
+    (async () => {
+      await wait(300);
+      for (const p of flows) { if (!live()) return; p.style.strokeDashoffset = 0; await wait(650); }
+      if (live()) $('#rel', svg).classList.add('on');
+    })();
+  }
+
+  /* GRPO column, redrawn from the authors' figure, plus the group-relative scoring idea */
+  async function grpoViz(live) {
+    const svg = $('#grpo-svg');
+    const T = (x, y, t, s, w, c) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="${w || 700}" fill="${c || '#111'}" font-family="Inter, sans-serif">${t}</text>`;
+    const A = (d) => `<path d="${d}" fill="none" stroke="#4a90c8" stroke-width="2.6" marker-end="url(#ahb)" marker-start="url(#ahb0)"/>`;
+    const A1 = (d) => `<path d="${d}" fill="none" stroke="#4a90c8" stroke-width="2.6" marker-end="url(#ahb)"/>`;
+    const box = (y, label, sub, badge) => `<g class="gq"><rect x="8" y="${y}" width="218" height="62" rx="10" fill="#e8ebf1" stroke="#7b779d" stroke-width="4"/><image href="${IMG}brain_s.png" x="16" y="${y + 6}" width="67" height="52"/>${T(150, y + 29, label, 19)}${T(150, y + 50, sub, 13)}<text x="214" y="${y + 6}" font-size="26" text-anchor="middle">${badge}</text></g>`;
+    svg.innerHTML = `
+      <defs><marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a90c8"/></marker>
+      <marker id="ahb0" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a90c8"/></marker></defs>
+      <g class="gq"><rect x="8" y="6" width="218" height="46" rx="6" fill="#b2d3ce"/>${T(117, 36, 'Retrieval Module', 17, 700, '#3d6f69')}</g>
+      <g class="gq">${T(70, 112, '“A cube”', 18, 500)}${doc(34, 146, 78)}
+      ${A1('M70 90V58')}${A1('M163 56V74')}${A1('M70 122V146')}${A1('M163 126V146')}</g>
+      ${box(150, 'STEP-LLM', '(policy model)', '🔥')}
+      <g class="gq">${A('M117 216V254')}<rect x="50" y="257" width="134" height="54" rx="10" fill="#fff" stroke="#b4c6e9" stroke-width="3"/>${T(117, 293, 'GRPO', 24)}${A('M117 314V346')}</g>
+      ${box(350, 'STEP-LLM', '(reference model)', '❄️')}`;
+    await reveal($$('.gq', svg), 260, live);
+    const r = [0.82, 0.35, 0.94, 0.12, 0.66, 0.48, 0.9, 0.27];
+    const sb = $('#samples');
+    if (!sb || !live()) return;
+    sb.insertAdjacentHTML('beforeend', r.map((v, i) => `<div class="sb"><i></i><em>#${i + 1}</em></div>`).join(''));
+    const bars = $$('.sb i', sb);
+    await wait(80); if (!live()) return;
+    bars.forEach((b, i) => { b.style.height = (r[i] * 100) + '%'; });
+    await wait(900); if (!live()) return;
+    const mean = r.reduce((a, b) => a + b, 0) / r.length;
+    const ml = $('#meanline');
+    ml.style.bottom = (20 + mean * (sb.clientHeight - 20)) + 'px';
+    ml.style.opacity = 1;
+    await wait(500); if (!live()) return;
+    bars.forEach((b, i) => b.classList.add(r[i] >= mean ? 'pos' : 'neg'));
+  }
+
+  /* Reward design panel, redrawn from the authors' figure with their renders */
+  function rewardDesign(live) {
+    const svg = $('#rd-svg');
+    const T = (x, y, t, s, c) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s || 17}" font-weight="700" fill="${c || '#111'}" font-family="Inter, sans-serif">${t}</text>`;
+    const fatH = (x1, x2, y, both) => { const d = x2 > x1 ? 1 : -1; return `<path d="M${x1} ${y - 5}H${x2 - d * 12}V${y - 11}L${x2} ${y}L${x2 - d * 12} ${y + 11}V${y + 5}H${x1}Z" fill="#a9bde6"/>` + (both ? `<path d="M${x1 + d * 12} ${y - 11}L${x1} ${y}L${x1 + d * 12} ${y + 11}Z" fill="#a9bde6"/>` : ''); };
+    const thin = (y1, y2) => `<path d="M210 ${y1}V${y2}" stroke="#4a90c8" stroke-width="2.4" marker-end="url(#ahr)"/>`;
+    svg.innerHTML = `
+      <defs><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a90c8"/></marker></defs>
+      <rect x="4" y="4" width="417" height="432" rx="30" fill="#e7edf8"/>
+      ${T(212, 32, 'Reward Design', 20, '#5a5584')}
+      <rect x="40" y="42" width="350" height="236" rx="20" fill="none" stroke="#8fa4d8" stroke-width="2" stroke-dasharray="8 6"/>
+      <g class="rq">${T(112, 66, 'STEP')}${doc(44, 66, 78)}${doc(44, 116, 78)}</g>
+      <g class="rq">${fatH(176, 224, 108, true)}${T(300, 66, '1. STEP')}<image href="${IMG}cubes.png" x="232" y="74" width="138" height="69"/></g>
+      <g class="rq"><path d="M294 148H306V160H314L300 174L286 160H294Z" fill="#a9bde6"/>${T(300, 192, '2. Mesh')}<image href="${IMG}mesh.png" x="232" y="198" width="137" height="70"/></g>
+      <g class="rq">${fatH(226, 182, 224)}${T(118, 192, '3. Point Cloud')}<image href="${IMG}pcloud.png" x="52" y="198" width="130" height="71"/></g>
+      <g class="rq">${thin(280, 298)}<rect x="62" y="302" width="296" height="38" rx="4" fill="#b4c6e9"/>${T(210, 327, 'Multi-stage Alignment')}</g>
+      <g class="rq">${thin(342, 354)}<rect x="62" y="357" width="296" height="38" rx="4" fill="#b4c6e9"/>${T(210, 382, 'Scale Normalization')}</g>
+      <g class="rq">${thin(397, 408)}${T(210, 428, 'Scaled Chamfer Distance', 19)}</g>`;
+    reveal($$('.rq', svg), 380, live);
+  }
+
+  /* Reward function viz with draggable SCD */
+  function rewardViz(live) {
+    const svg = $('#rw-svg'); const inp = $('#rw-in'); const out = $('#rw-out');
+    const L = 46, R = 405, T = 14, B = 130;
+    const lo = 0.001, hi = 1; // log-scale x axis
+    const xOf = s => L + (Math.log10(s) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * (R - L);
+    const yOf = r => B - r * (B - T);
+    const rew = s => s <= 0.01 ? 1 : s >= 0.5 ? 0 : (0.5 - s) / (0.5 - 0.01);
+    const pts = [];
+    for (let i = 0; i <= 300; i++) { const s = Math.pow(10, Math.log10(lo) + i / 300 * 3); pts.push(`${xOf(s).toFixed(1)},${yOf(rew(s)).toFixed(1)}`); }
+    const ticks = [0.001, 0.01, 0.1, 0.5, 1];
+    const tx = (x, y, s, a, c) => `<text x="${x}" y="${y}" text-anchor="${a || 'middle'}" font-size="13" fill="${c || '#475569'}" font-family="Inter, sans-serif">${s}</text>`;
+    svg.innerHTML = `
+      <rect x="${xOf(0.01)}" y="${T}" width="${xOf(0.5) - xOf(0.01)}" height="${B - T}" fill="#e8e9f7"/>
+      <line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#94a3b8"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="#94a3b8"/>
+      ${ticks.map(t => `<line x1="${xOf(t)}" y1="${B}" x2="${xOf(t)}" y2="${B + 5}" stroke="#94a3b8"/>` + tx(xOf(t), B + 19, t)).join('')}
+      ${tx(L - 8, yOf(1) + 4, '1', 'end')}${tx(L - 8, yOf(0) + 4, '0', 'end')}
+      ${tx((xOf(0.01) + xOf(0.5)) / 2, T + 16, 'linear ramp', 'middle', '#5b5fa8')}
+      ${tx(R, B + 38, 'SCD (log scale)', 'end')}
+      <text x="14" y="${(T + B) / 2}" font-size="13" fill="#475569" font-family="Inter, sans-serif" transform="rotate(-90 14 ${(T + B) / 2})" text-anchor="middle">reward</text>
+      <polyline points="${pts.join(' ')}" fill="none" stroke="#5b5fa8" stroke-width="3" stroke-linejoin="round"/>
+      <line id="rw-v" y1="${T}" y2="${B}" stroke="#e8798f" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <circle id="rw-dot" r="7" fill="#e8798f" stroke="#fff" stroke-width="2"/>`;
+    const vline = $('#rw-v', svg), dot = $('#rw-dot', svg);
+    const update = () => {
+      const s = Math.pow(10, Math.log10(lo) + (+inp.value / 1000) * 3);
+      const r = rew(s); const x = xOf(s), y = yOf(r);
+      vline.setAttribute('x1', x); vline.setAttribute('x2', x);
+      dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+      out.textContent = `SCD = ${s < 0.01 ? s.toFixed(4) : s.toFixed(3)} → reward ${r.toFixed(2)}`;
+    };
+    let userMoved = false;
+    inp.addEventListener('input', e => { if (e.isTrusted) userMoved = true; update(); });
+    update();
+    if (!RM) (async () => {
+      await wait(3000);
+      for (let v = 0; v <= 1000; v += 20) { if (!live() || userMoved) return; inp.value = v; update(); await wait(16); }
+      for (let v = 1000; v >= 350; v -= 20) { if (!live() || userMoved) return; inp.value = v; update(); await wait(16); }
+    })();
+  }
+
+  /* ---------- Stats count-up ---------- */
+  whenVisible($('#stats'), () => {
+    $$('#stats [data-count]').forEach(el => {
+      const end = +el.dataset.count, dec = +el.dataset.dec;
+      if (RM) { el.textContent = end.toFixed(dec); return; }
+      const t0 = performance.now(), T = 1100;
+      const step = now => { const k = Math.min(1, (now - t0) / T); const e = 1 - Math.pow(1 - k, 3); el.textContent = (end * e).toFixed(dec); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  });
+
+  /* ---------- Entity distribution chart (values read from the paper's vector Fig. 3) ---------- */
+  const BINS = ['<100', '100–200', '200–300', '300–400', '400–500', '>500'];
+  const SERIES = [
+    { name: 'Text2CAD', c: '#456789', v: [1.6, 14.8, 34.6, 32.2, 3.3, 13.4] },
+    { name: 'STEP-LLM', c: '#f4a0b1', v: [14.0, 21.3, 34.9, 21.1, 6.9, 1.9] },
+    { name: 'Ground truth', c: '#a9b8c7', v: [9.6, 18.1, 30.7, 27.1, 14.4, 0] }
+  ];
+  const chart = $('#dist-chart');
+  let grown = RM ? 1 : 0;
+  function drawChart() {
+    const W = chart.clientWidth || 480, H = Math.max(260, chart.clientHeight || 280);
+    chart.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const L = 42, R = 6, T = 10, B = 32, max = 40;
+    const iw = W - L - R, ih = H - T - B, gw = iw / BINS.length, bw = Math.min(22, gw * 0.26);
+    let s = '';
+    for (let t = 0; t <= max; t += 10) {
+      const y = T + ih - t / max * ih;
+      s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#e2e8f0"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="13" fill="#64748b">${t}%</text>`;
+    }
+    BINS.forEach((b, i) => {
+      const cx = L + gw * i + gw / 2;
+      SERIES.forEach((se, j) => {
+        const h = se.v[i] / max * ih * grown; const x = cx + (j - 1) * (bw + 3) - bw / 2;
+        s += `<rect x="${x}" y="${T + ih - h}" width="${bw}" height="${h}" rx="3" fill="${se.c}"><title>${se.name}, ${b} entities: ${se.v[i]}%</title></rect>`;
+      });
+      s += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="13" fill="#475569">${b}</text>`;
+    });
+    chart.innerHTML = s;
+  }
+  drawChart();
+  const chartRO = new ResizeObserver(drawChart); chartRO.observe(chart);
+  whenVisible(chart, () => {
+    if (RM) return;
+    const t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 900); grown = 1 - Math.pow(1 - k, 3); drawChart(); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+
+  /* ---------- MSCD bars ---------- */
+  const MSCD = [
+    ['Text2CAD', 3.99, 't2c'], ['Llama · no DFS · RAG', 0.95, ''], ['Llama · DFS · no RAG', 0.61, ''],
+    ['Qwen · DFS · RAG', 0.59, ''], ['STEP-LLM (SFT)', 0.53, 'ours'], ['STEP-LLM-GRPO', 0.098, 'ours']
+  ];
+  const hb = $('#hbars');
+  hb.innerHTML = MSCD.map(([n, v, c]) => `<div class="hbar ${c}"><span class="name">${n}</span><div class="track"><div class="fill" data-w="${Math.max(1, v / 3.99 * 100)}"></div></div><span class="val">${v}</span></div>`).join('');
+  whenVisible(hb, () => $$('.fill', hb).forEach(f => { f.style.width = f.dataset.w + '%'; }));
+
+  /* ---------- Metric tooltips (definitions from the paper, Sec. IV-A) ---------- */
+  const METRIC = {
+    CR: ['Completion Rate', 'Share of generated STEP files that end correctly with the standard <code>END-ISO-10303-21;</code> line. Higher is better.'],
+    RR: ['Renderability Rate', 'Share of generated files that OpenCASCADE parses into a valid solid that can be meshed. Higher is better.'],
+    MSCD: ['Median Scaled Chamfer Distance', 'Median Chamfer distance between generated and ground-truth shapes after alignment and scale normalization. Lower is better.'],
+    AEC: ['Average Entity Count', 'Mean number of entities per generated STEP file, a proxy for design complexity. Closer to the ground truth (265.64) is better.'],
+    AVG: ['Average entity count', 'Mean number of entities per STEP file on the test set.'],
+    MIN: ['Minimum entity count', 'Fewest entities in any single STEP file on the test set.'],
+    MAX: ['Maximum entity count', 'Most entities in any single STEP file on the test set.']
+  };
+  const tip = document.createElement('div'); tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  let tipFor = null, tipAt = 0;
+  function showTip(btn) {
+    const m = METRIC[btn.dataset.k]; if (!m) return;
+    tip.innerHTML = `<b>${m[0]}</b><br>${m[1]}`;
+    tip.classList.add('on'); tipFor = btn; tipAt = performance.now();
+    $$('.mt[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    btn.setAttribute('aria-expanded', 'true'); btn.setAttribute('aria-describedby', 'tip');
+    const r = btn.getBoundingClientRect(), t = tip.getBoundingClientRect();
+    let x = r.left + r.width / 2 - t.width / 2; x = Math.max(8, Math.min(x, window.innerWidth - t.width - 8));
+    let y = r.top - t.height - 10; if (y < 8) y = r.bottom + 10;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function hideTip() { tip.classList.remove('on'); if (tipFor) { tipFor.setAttribute('aria-expanded', 'false'); tipFor.removeAttribute('aria-describedby'); } tipFor = null; }
+  $$('.mt').forEach(b => {
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-label', `${b.textContent}: ${METRIC[b.dataset.k][0]}. Show definition`);
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showTip(b); });
+    b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
+    b.addEventListener('focus', () => showTip(b));
+    b.addEventListener('blur', hideTip);
+    b.addEventListener('click', e => { e.stopPropagation(); if (tipFor === b && tip.classList.contains('on')) { if (performance.now() - tipAt > 350) hideTip(); } else showTip(b); });
+  });
+  document.addEventListener('click', hideTip);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+  window.addEventListener('scroll', hideTip, { passive: true });
+  $$('.scroll').forEach(el => el.addEventListener('scroll', hideTip, { passive: true }));
+
+  /* ---------- Copy BibTeX ---------- */
+  const cb = $('#copy-bib');
+  cb.addEventListener('click', () => {
+    const text = $('#bibtex').innerText;
+    const done = () => { cb.textContent = 'Copied'; setTimeout(() => { cb.textContent = 'Copy'; }, 1600); };
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(fallback); else fallback();
+  });
+}
+</script>
+</body>
+</html>

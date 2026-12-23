@@ -43,7 +43,7 @@ For a full list, see my [Google Scholar](https://scholar.google.com/citations?us
  
 **Xiangyu Shi**, Junyang Ding, Xu Zhao, Sinong Zhan, Payal Mohapatra, Daniel Quispe, Kojo Welbeck, Jian Cao, Wei Chen, Ping Guo, Qi Zhu
  
-[Paper](https://jasonshiii.github.io/assets/1319.pdf) \| [Code](https://github.com/JasonShiii/STEP-LLM/)
+[Paper](https://jasonshiii.github.io/assets/1319.pdf) \| [Code](https://github.com/JasonShiii/STEP-LLM/) \| [Project Page](https://jasonshiii.github.io/STEP-LLM/)
  
 </div>
 </div>
