@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboTisan: Robotic English-Wheel Forming with Vision-Language Planning and Online Adaptation</title>
+<meta name="description" content="RoboTisan is a closed-loop robotic system that rolls flat metal sheets into curved panels on an English wheel. A vision-language model plans where to form, and online multi-pass adaptation decides how much.">
+<link rel="canonical" href="https://jasonshiii.github.io/RoboTisan/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RoboTisan">
+<meta property="og:title" content="RoboTisan: Robotic English-Wheel Forming with Vision-Language Planning and Online Adaptation">
+<meta property="og:description" content="RoboTisan is a closed-loop robotic system that rolls flat metal sheets into curved panels on an English wheel. A vision-language model plans where to form, and online multi-pass adaptation decides how much.">
+<meta property="og:url" content="https://jasonshiii.github.io/RoboTisan/">
+<meta property="og:image" content="https://jasonshiii.github.io/RoboTisan/static/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RoboTisan: a robot arm feeds a metal sheet through an English wheel, schematic model">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="citation_title" content="RoboTisan: Robotic English-Wheel Forming with Vision-Language Planning and Online Adaptation">
+<meta name="citation_author" content="Xiangyu Shi">
+<meta name="citation_author" content="Putong Kang">
+<meta name="citation_author" content="Danish Tiro Galebotswe">
+<meta name="citation_author" content="Zahra Sadeghi">
+<meta name="citation_author" content="Guanzhong Hu">
+<meta name="citation_author" content="Yi-Ping Chen">
+<meta name="citation_author" content="Wei Chen">
+<meta name="citation_author" content="Jian Cao">
+<meta name="citation_author" content="Ping Guo">
+<meta name="citation_author" content="Qi Zhu">
+<meta name="theme-color" content="#0c1f1a">
+<link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="static/images/icon-180.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "RoboTisan", "alternateName": "RoboTisan: Robotic English-Wheel Forming with Vision-Language Planning and Online Adaptation", "url": "https://jasonshiii.github.io/RoboTisan/", "description": "RoboTisan is a closed-loop robotic system that rolls flat metal sheets into curved panels on an English wheel. A vision-language model plans where to form, and online multi-pass adaptation decides how much.", "image": "https://jasonshiii.github.io/RoboTisan/static/images/share.jpg", "inLanguage": "en", "author": [{"@type": "Person", "name": "Xiangyu Shi", "affiliation": {"@type": "CollegeOrUniversity", "name": "Northwestern University"}}, {"@type": "Person", "name": "Putong Kang", "affiliation": {"@type": "CollegeOrUniversity", "name": "Northwestern University"}}, {"@type": "Person", "name": "Danish Tiro Galebotswe", "affiliation": {"@type": "CollegeOrUniversity", "name": "Northwestern University"}}, {"@type": "Person", "name": "Zahra Sadeghi", "affiliation": {"@type": "CollegeOrUniversity", "name": "Northwestern University"}}, {"@type": "Person", "name": "Guanzhong Hu", "affiliation": {"@type": "CollegeOrUniversity", "name": "Northwestern University"}}, {"@type": "Person", "name": "Yi-Ping Chen", "affiliation": {"@type": "CollegeOrUniversity", "name": "Northwestern University"}}, {"@type": "Person", "name": "Wei Chen", "affiliation": {"@type": "CollegeOrUniversity", "name": "Northwestern University"}}, {"@type": "Person", "name": "Jian Cao", "affiliation": {"@type": "CollegeOrUniversity", "name": "Northwestern University"}}, {"@type": "Person", "name": "Ping Guo", "affiliation": {"@type": "CollegeOrUniversity", "name": "Northwestern University"}}, {"@type": "Person", "name": "Qi Zhu", "affiliation": {"@type": "CollegeOrUniversity", "name": "Northwestern University"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="static/css/site.css">
+</head>
+<body>
+<nav aria-label="Sections"><div class="in"><a class="logo" href="#top">RoboTisan</a><a href="#wheel">English wheel</a><a href="#loop">Closed loop</a><a href="#cell">Robot cell</a><a href="#results">Results</a><a href="#trials">Physical trials</a><a href="#cite">Cite</a></div></nav>
+
+<header class="hero" id="top">
+  <canvas id="hero3d" role="img" aria-label="Schematic 3D animation: a robot arm feeds a metal sheet back and forth through an English wheel, and the sheet slowly takes on a curved shape"></canvas>
+  <div class="in">
+    <h1>RoboTisan</h1>
+    <p class="sub">Robotic English-Wheel Forming with Vision-Language Planning and Online Adaptation</p>
+    <p class="say">RoboTisan rolls flat metal sheets into curved panels. Every few passes, it measures the sheet and decides where and how much to roll next.</p>
+    <p class="who"><span>Xiangyu Shi,</span> <span>Putong Kang,</span> <span>Danish Tiro Galebotswe,</span> <span>Zahra Sadeghi,</span> <span>Guanzhong Hu,</span> <span>Yi-Ping Chen,</span> <span>Wei Chen,</span> <span>Jian Cao,</span> <span>Ping Guo,</span> <span>Qi Zhu</span><br><i>Northwestern University</i></p>
+    <div class="links"><a href="#loop">See the loop run</a><span>Paper <small>coming soon</small></span><span>Code <small>coming soon</small></span></div>
+  </div>
+  <p class="herocap">Schematic model</p>
+</header>
+
+<section class="band" id="abstract"><div class="in">
+  <div class="abs"><h2 style="font-size:30px">Abstract</h2><div>
+    <p>Artisan-type manufacturing is flexible but depends on skilled operators, which limits its throughput and repeatability. Automating it with a robot raises two challenges: solving a complex inverse problem to plan where to apply the tool, and adapting to physical uncertainty when errors cannot be undone.</p>
+    <p>To address these challenges, we present RoboTisan, a closed-loop robotic system for English-wheel forming, a representative artisan-type task in which repeated rolling passes transform flat sheet metal into curved panels. Our hypothesis is that a planner trained in simulation can decide the rolling regions and directions (i.e., where to form) for a real sheet, while the amount of rolling (i.e., how much to form) must be adapted to each sheet during real operation. RoboTisan therefore plans where to form with a vision-language model fine-tuned on forming-simulator data. It decides how much to form through online multi-pass adaptation, which bridges the sim-to-real gap by estimating each sheet’s response from scans and adjusting the remaining passes under an overforming-risk limit.</p>
+    <p>Across 225 simulated runs on 75 held-out targets with varying sheet response, RoboTisan increases successes from 56 to 88 and reduces overformed outcomes from 147 to 24 relative to the strongest open-loop baseline. In preliminary physical trials, it keeps a single-ridge sheet within tolerance and autonomously switches rolling regions for a two-bump sheet. On an uncalibrated aluminium sheet, it stops early and leaves the sheet underformed rather than overformed.</p>
+  </div></div>
+</div></section>
+
+<section class="band white" id="wheel"><div class="in">
+  <h2>An English wheel turns flat sheet metal into smooth, curved panels</h2>
+  <p class="lede">An artisan rolls a flat sheet back and forth between a flat upper wheel and a curved lower wheel. Each pass bends it a little more. No die defines the shape, so the result rests on the artisan’s judgement.</p>
+  <div class="wheel">
+    <figure><a class="yt" id="yt" data-id="W6GTMAMUee4" href="https://www.youtube.com/watch?v=W6GTMAMUee4" target="_blank" rel="noopener">
+      <img src="static/images/wheeling-still.jpg" alt="A craftsman guides a curved, shiny metal sheet between the two wheels of a green English wheel">
+      <span class="go">Opens on YouTube ↗</span>
+      <span class="bar"><svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="29" fill="#fff"/><path d="M23 18.5v21l17-10.5z" fill="#0c1f1a"/></svg><span><b>Watch an artisan at the wheel</b><small>How to English Wheel a complex panel, part 1 · 9:35</small></span></span></a>
+      <p class="note cred">Video: Geoff Moss of MPH Motor Panels, filmed by William Longyard (<a href="https://www.youtube.com/watch?v=W6GTMAMUee4" target="_blank" rel="noopener">watch on YouTube</a>). The still is the one in Fig. 1(a) of the paper.</p></figure>
+    <div class="dec"><h3>Three key decisions</h3>
+    <ul class="three">
+      <li><svg viewBox="0 0 76 76" aria-hidden="true"><rect x="2" y="8" width="72" height="56" rx="3" fill="#dfe6e1"/><rect x="26" y="17" width="29" height="38" fill="#fff" stroke="#1f7268" stroke-width="2.5" transform="rotate(24 40 36)"/><path d="M30 51V21l3.500 30 3.500-30 3.500 30 3.500-30 3.500 30 3.500-30v30" transform="rotate(24 40 36)" fill="none" stroke="#1f7268" stroke-width="1.6"/></svg><div><h4>Where to roll</h4><p>Many toolpaths lead to similar shapes. Even an accurate forward model does not say which one to choose.</p></div></li>
+      <li><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M3 58h70" stroke="#93a3a5" stroke-width="2"/><path d="M4 56Q38 46 72 56" fill="none" stroke="#a9c0b6" stroke-width="3.5"/><path d="M4 56Q38 28 72 56" fill="none" stroke="#5fae99" stroke-width="3.5"/><path d="M4 56Q38 8 72 56" fill="none" stroke="#1f7268" stroke-width="3.5"/><path d="M4 56Q38 -16 72 56" fill="none" stroke="#c23b2e" stroke-width="3" stroke-dasharray="4 4"/></svg><div><h4>How much to roll</h4><p>Real sheets differ in how strongly each pass bends them. Once a sheet is overformed, there is no way back.</p></div></li>
+      <li><svg viewBox="0 0 76 76" aria-hidden="true"><path d="M20 10h36l-6 10H26z" fill="#0c1f1a"/><path d="M38 20L8 60h60z" fill="#8fe3cb" opacity=".55"/><path d="M8 60Q38 42 68 60" fill="none" stroke="#1f7268" stroke-width="3.5"/></svg><div><h4>When to stop and measure</h4><p>Every scan interrupts rolling. On our cell, unloading, scanning and reloading take 100 s.</p></div></li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="idea"><div class="in">
+  <h2 class="two"><span>Where to roll carries over from simulation.</span> <span>How much to roll must adapt to each sheet’s real response</span></h2>
+  <p class="lede">Two models trained in simulation decide after every scan: a fine-tuned 4B vision-language model (Qwen3-VL) and an RL execution policy (PPO).</p>
+  <div class="split">
+    <div class="w"><h3>Where to roll <small>spatial planning</small></h3><p>After each scan, the fine-tuned Qwen3-VL picks the regions and directions to roll. It also suggests a number of passes, assuming the sheet responds as in simulation.</p></div>
+    <div class="m"><h3>How much to roll <small>online multi-pass adaptation</small></h3><p>The RL execution policy sets the actual passes before the next scan. It weighs how this sheet has responded so far, under a limit on overforming risk.</p></div>
+  </div>
+  <div class="olt">
+    <h3><em>Open-loop test</em> What happens without scans?</h3>
+    <p class="olp">One fixed plan is rolled to the end and never corrected. <b>This is not the full RoboTisan system</b>. Its closed-loop results are shown below for comparison.</p>
+    <div class="gctl"><span class="gl"><span id="glab">Response multiplier <i data-g>g</i></span><button type="button" class="gi" aria-label="What g means" aria-describedby="tip-g">i</button></span><div class="seg" id="gseg" role="group" aria-labelledby="glab"><button type="button" aria-pressed="false">1.0, as calibrated</button><button type="button" aria-pressed="false">1.2</button><button type="button" aria-pressed="true">1.4</button></div></div>
+    <p class="gout" id="gout" aria-live="polite"></p>
+    <div class="olg">
+      <figure><svg id="gw" viewBox="0 0 440 204" role="img" aria-label="Open loop: top view of the sheet with the planned rolling region, the same at every response level"></svg><figcaption><b>The sheet from above.</b> The open-loop plan rolls the same region at every response level.</figcaption></figure>
+      <figure><svg id="gm" viewBox="-20 0 460 213" role="img" aria-label="Open loop: cross-section of the sheet, whose peak rises past the tolerance band as the response rises"></svg><figcaption><b>Cross-section of the sheet, seen from the side.</b> Heights are divided by the target’s peak height, so the target peaks at 1.0.<span class="lg" id="gleg"></span></figcaption></figure>
+    </div>
+    <div class="olg" id="gres"></div>
+    <p class="note">Simulated runs, 75 targets at each setting (Table I). The open-loop plan comes from our planner with the outcome estimator. The right pattern means a correlation of at least 0.99. The drawings are schematic and show the open-loop case.</p>
+  </div>
+</div></section>
+
+<section class="band dark" id="loop"><div class="in">
+  <h2>One closed loop around every scan</h2>
+  <p class="lede">In each round RoboTisan measures the sheet, plans where to form, decides how much to form, and rolls. Then it scans again. Follow one run on a sheet that deforms 20% more per pass than the simulator assumes.</p>
+  <div class="ring" id="ring">
+    <button class="st" type="button" data-k="0"><b>1. Measure the sheet</b><span class="s">Three depth cameras see the sheet; a network restores its shape</span><span class="mods"><span class="mod"><i>M</i><span>scan estimator</span></span></span></button>
+    <button class="st" type="button" data-k="1"><b>2. Where to form</b><span class="s">Spatial planning: propose eight recipes, keep the best</span><span class="mods"><span class="mod"><i>P</i><span>VLM planner</span></span><span class="mod"><i>O</i><span>outcome estimator</span></span></span></button>
+    <div class="stage"><canvas id="loop3d" role="img" aria-label="Schematic 3D model of the robot cell, showing the current step of the loop"></canvas>
+      <div class="hud"><div><b id="hudR"></b><span id="hudS"></span></div><div><span>Estimated amplitude ratio</span><div class="big" id="hudA"></div></div></div><span class="cap">Schematic model. Drag to look around.</span></div>
+    <button class="st" type="button" data-k="3"><b>4. Execute</b><span class="s">The robot rolls the chosen passes without lifting the wheel, then unloads the sheet</span><span class="mods"><span class="mod"><span>six-axis arm, English wheel</span></span></span></button>
+    <button class="st" type="button" data-k="2"><b>3. How much to form</b><span class="s">Online multi-pass adaptation: screen the risk, then pick how many passes to roll</span><span class="mods"><span class="mod"><i>E</i><span>RL execution policy</span></span></span></button>
+  </div>
+  <div class="ctl"><button class="btn play" id="play" type="button">Pause</button><button class="btn" id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 18 18"><path d="M12 3L5 9l7 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><button class="btn" id="next" type="button" aria-label="Next step"><svg viewBox="0 0 18 18"><path d="M6 3l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><div class="steps" id="steps"></div></div>
+  <div class="deck">
+    <div class="pane"><h3><span id="vt"></span><small id="vs"></small></h3><p class="why" id="vw"></p><div id="viz"></div></div>
+    <div class="pane"><h3><span>Amplitude ratio</span><small>formed height / target height</small></h3><svg id="amp" viewBox="0 0 420 330" style="width:100%;height:auto;margin-top:10px" role="img" aria-label="Amplitude ratio against executed passes for the closed-loop run and for the same recipe in open loop"></svg></div>
+  </div>
+  <p class="note" style="margin-top:16px">The run is a simulated example from our talk: 3, 3 and 1 passes, sheet response <i data-g>g</i>&nbsp;<button type="button" class="gi" aria-label="What g means" aria-describedby="tip-g">i</button> = 1.2. Amplitude values are read off its plot. The sheet shape, the candidate recipes, the response belief and the risk map are schematic; the risk map follows Eq. (1) with illustrative variances.</p>
+  <div class="trained"><strong style="color:#e9f1ec">Trained in simulation:</strong><span class="mod"><i>M</i>scan estimator</span><span class="mod"><i>P</i>VLM planner</span><span class="mod"><i>O</i>outcome estimator</span><span class="mod"><i>E</i>RL execution policy</span><span>The same calibrated forming simulator predicts the upcoming passes during execution.</span></div>
+</div></section>
+
+<section class="band white" id="modules"><div class="in">
+  <h2>Four learned modules, trained only in simulation</h2>
+  <div class="mods4">
+    <article><div class="ltr">M</div><h3>Scan estimator</h3><dl><dt>Takes in</dt><dd>A noisy height field merged from three depth cameras</dd><dt>Gives out</dt><dd>The smooth sheet shape, and from it the amplitude ratio and pattern correlation</dd><dt>How it learns</dt><dd>A small U-Net, on simulated shapes with noise fitted to real scans. No labelled physical shapes</dd></dl><p class="eff"><b>1.12 → 0.97</b>median estimated-to-true span on held-out pairs</p></article>
+    <article><div class="ltr">P</div><h3>VLM planner</h3><dl><dt>Takes in</dt><dd>Current shape, target shape, their height ranges and the rolling history</dd><dt>Gives out</dt><dd>Recipes: rolling regions, directions, line counts and pass counts</dd><dt>How it learns</dt><dd>Qwen3-VL-4B-Instruct with low-rank adapters, on simulated forming trajectories</dd></dl><p class="eff"><b>480</b>simulated trajectories in five shape categories: 330 to train, 75 to develop, 75 to test</p></article>
+    <article><div class="ltr">O</div><h3>Outcome estimator</h3><dl><dt>Takes in</dt><dd>The current state, the rolling history and one candidate recipe</dd><dt>Gives out</dt><dd>Its predicted final amplitude, in milliseconds. Simulating four passes takes about 100 s</dd><dt>How it learns</dt><dd>Gradient boosting on recorded and simulated outcomes</dd></dl><p class="eff"><b>36 → 50</b>successes of 75 in an open-loop test at the calibrated response, once it picks the best of eight. Not the full system</p></article>
+    <article><div class="ltr">E</div><h3>RL execution policy</h3><dl><dt>Takes in</dt><dd>Simulator predictions, both beliefs, the scan reading, passes and scans used</dd><dt>Gives out</dt><dd>A block: how many passes to roll before the next scan, and what share of lines in the last one</dd><dt>How it learns</dt><dd>PPO with a Lagrangian penalty on overforming, starting from the greedy policy</dd></dl><p class="eff"><b>+10</b>successes over the greedy policy under the same shield, 95% CI [2, 18]</p></article>
+  </div>
+  <h2 style="margin-top:clamp(56px,7vw,96px);font-size:clamp(24px,3vw,34px);max-width:none">Five toolpath patterns and the shapes they form</h2>
+  <p class="lede">One example from each category in our simulated dataset: the toolpath above, the shape it forms below. A recipe lists the regions to roll in order, each with its position, size, tilt, rolling direction, number of lines and number of passes.</p>
+  <div class="recipes" id="recipes"></div>
+</div></section>
+
+<section class="band" id="cell"><div class="in">
+  <h2>The real cell</h2>
+  <p class="lede">A six-axis arm grips a 231 × 174 × 1.0 mm sheet along one long edge and feeds it through the wheel. To measure, it takes the sheet out and holds it under the cameras.</p>
+  <div class="mv" id="mv"></div>
+  <div class="cellgrid">
+    <div class="photo"><img src="static/images/cell.jpg" alt="Photo of the robot cell: a white robot arm holds a metal sheet between the wheels of a grey English wheel, under an aluminium frame with cameras"></div>
+    <ul class="legend"><li><i>1</i><span><b>Robot arm</b><br>Six axes. It moves the sheet; the wheel stays where it is.</span></li><li><i>2</i><span><b>Sheet</b><br>Steel or aluminium, gripped along one long edge.</span></li><li><i>3</i><span><b>English wheel</b><br>The anvil is loaded to 250 N before each pass and held.</span></li><li><i>4</i><span><b>Three depth cameras</b><br>Their point clouds are merged into one height field of the sheet.</span></li></ul>
+  </div>
+</div></section>
+
+<section class="band white" id="results"><div class="in">
+  <h2>RoboTisan against GPT-6 Astra</h2>
+  <div class="duel" id="duel">
+    <div><h3>Successful <span class="ar" role="img" aria-label="higher is better" title="Higher is better"><svg viewBox="0 0 52 69" fill="none" stroke="currentColor" stroke-width="11.5" aria-hidden="true"><path d="M26 69V9M5 28L26 7L47 28"/></svg></span></h3><p class="x"><b>2×</b><span>as many</span></p><div class="vr us"><span>RoboTisan</span><div class="vb"><i style="width:100.00%"></i></div><b>88</b></div><div class="vr "><span>GPT-6 Astra</span><div class="vb"><i style="width:50.00%"></i></div><b>44</b></div></div>
+    <div><h3>Overformed <span class="ar" role="img" aria-label="lower is better" title="Lower is better"><svg viewBox="0 0 52 69" fill="none" stroke="currentColor" stroke-width="11.5" aria-hidden="true"><path d="M26 0V60M5 41L26 62L47 41"/></svg></span></h3><p class="x"><b>1/6</b><span>as many</span></p><div class="vr us"><span>RoboTisan</span><div class="vb"><i style="width:16.44%"></i></div><b>24</b></div><div class="vr "><span>GPT-6 Astra</span><div class="vb"><i style="width:100.00%"></i></div><b>146</b></div></div>
+  </div>
+  <p class="note" style="margin-top:28px">Simulated runs on the same targets. GPT-6 Astra plans once, in open loop, and RoboTisan runs in closed loop. 1/6 is rounded.</p>
+  <h2 style="margin-top:clamp(56px,7vw,96px);font-size:clamp(24px,3vw,34px)">Closing the loop raises successes and cuts overforming</h2>
+  <p class="lede">Every square is one simulated run: 75 held-out targets at each response level. Use the menu to compare other methods with the open-loop planner. (An <span class="kw"><i style="background:#a9b8bf"></i>underformed</span> sheet can still be rolled further, but <span class="kw"><i style="background:var(--red)"></i>overforming</span> cannot be undone, so underforming is the more acceptable failure.)</p>
+  <div class="cmp"><div id="wl"></div><div><div class="hs"><select id="msel" aria-label="Method to compare with the open-loop planner"></select><small id="mkind"></small></div><div id="wr" aria-live="polite"></div></div></div>
+  <div class="legs"><span><i style="background:var(--teal)"></i>Successful</span><span><i style="background:var(--red)"></i>Overformed</span><span><i style="background:#a9b8bf"></i>Underformed</span><span><i style="background:#e2c98f"></i>Pattern mismatch</span></div>
+  <p class="note" style="margin-top:18px">Online adaptation has a price: more sheets stay underformed, and each success takes about twice as long as with the open-loop planner. At the calibrated response, the open-loop planner has slightly more successes (50 against 47).</p>
+  <details class="fold" id="methods"><summary>See all seven methods</summary>
+  <div class="scroll"><table id="tab"><thead><tr><th>Method</th><th><button type="button" class="hint" data-tip="succ" aria-describedby="tip-succ">Successful</button>&nbsp;<span class="ar" role="img" aria-label="higher is better" title="Higher is better"><svg viewBox="0 0 52 69" fill="none" stroke="currentColor" stroke-width="11.5" aria-hidden="true"><path d="M26 69V9M5 28L26 7L47 28"/></svg></span><br>of 225</th><th><button type="button" class="hint" data-tip="over" aria-describedby="tip-over">Overformed</button>&nbsp;<span class="ar" role="img" aria-label="lower is better" title="Lower is better"><svg viewBox="0 0 52 69" fill="none" stroke="currentColor" stroke-width="11.5" aria-hidden="true"><path d="M26 0V60M5 41L26 62L47 41"/></svg></span><br>of 225</th><th><button type="button" class="hint" data-tip="time" aria-describedby="tip-time">Time per<br>success</button>&nbsp;<span class="ar" role="img" aria-label="lower is better" title="Lower is better"><svg viewBox="0 0 52 69" fill="none" stroke="currentColor" stroke-width="11.5" aria-hidden="true"><path d="M26 0V60M5 41L26 62L47 41"/></svg></span></th></tr></thead><tbody></tbody></table></div>
+  </details>
+</div></section>
+
+<section class="band" id="trials"><div class="in">
+  <h2>The same system on real sheets, unchanged</h2>
+  <p class="lede">These surfaces are the scanned height maps of Fig. 3. Drag to turn all of them together.</p>
+  <div class="top"><div class="seg" id="tseg" role="tablist" aria-label="Demo"></div><div class="seg" id="tskin" role="group" aria-label="Surface"><button type="button" aria-pressed="true">Height map</button><button type="button" aria-pressed="false">Metal</button></div><div class="cbar"><span id="cb0"></span><i></i><span id="cb1"></span></div></div>
+  <div class="trial" id="trial"></div>
+  <div class="tcol"><div><svg id="prog" role="img" aria-label="Amplitude ratio and pattern correlation against executed passes"></svg><div class="plg" id="plg"></div></div><div><h3 id="tt"></h3><ul id="tl" style="margin-top:12px"></ul></div></div>
+  <p class="note" style="margin-top:18px">Preliminary results, one sheet per condition. Height exaggerated in 3D, surfaces lightly smoothed for display. Dashed boxes mark rolling regions: reference regions on the target, executed regions on the formed sheets. Values beyond the colour scale are clipped, so the open-loop sheet of Demo A looks flatter at its edges than it is.</p>
+</div></section>
+
+<section class="band white" id="cite"><div class="in">
+  <h2>Cite</h2>
+  <pre id="bib">@misc{robotisan,
+  title  = {RoboTisan: Robotic English-Wheel Forming with
+            Vision-Language Planning and Online Adaptation},
+  author = {Xiangyu Shi and Putong Kang and Danish Tiro Galebotswe and
+            Zahra Sadeghi and Guanzhong Hu and Yi-Ping Chen and
+            Wei Chen and Jian Cao and Ping Guo and Qi Zhu},
+  year   = {2026}
+}</pre>
+  <button class="copy" id="copy" type="button">Copy BibTeX</button>
+</div></section>
+<footer><div class="in">RoboTisan, Northwestern University</div></footer>
+
+<script src="static/js/three.min.js"></script>
+<script src="static/js/fields.js"></script>
+<script src="static/js/cell.js"></script>
+<script src="static/js/views.js"></script>
+<script src="static/js/loop.js"></script>
+<script src="static/js/site.js"></script>
+</body>
+</html>
