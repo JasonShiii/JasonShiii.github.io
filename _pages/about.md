@@ -36,6 +36,18 @@ My research interests lie in **physical AI**, focusing on foundation models (LLM
  
 For a full list, see my [Google Scholar](https://scholar.google.com/citations?user=e2tIBXkAAAAJ).
  
+<div class='paper-box'><div class='paper-box-image'><div><div class="badge">Preprint 2026</div><img src='images/RoboTisan_overview.png' alt="RoboTisan overview" width="100%"></div></div>
+<div class='paper-box-text' markdown="1">
+ 
+**RoboTisan: Robotic English-Wheel Forming with Vision-Language Planning and Online Adaptation**
+ 
+**Xiangyu Shi**, Putong Kang, Danish Tiro Galebotswe, Zahra Sadeghi, Guanzhong Hu, Yi-Ping Chen, Wei Chen, Jian Cao, Ping Guo, Qi Zhu
+ 
+[Project Page](https://jasonshiii.github.io/RoboTisan/)
+ 
+</div>
+</div>
+ 
 <div class='paper-box'><div class='paper-box-image'><div><div class="badge">DATE 2026 (Accepted)</div><img src='images/STEP-LLM_framework.png' alt="STEP-LLM framework" width="100%"></div></div>
 <div class='paper-box-text' markdown="1">
  
@@ -85,6 +97,14 @@ Simon Sinong Zhan, Qingyuan Wu, Philip Wang, Frank Yang, **Xiangyu Shi**, Chao H
 </div>
  
 ## Preprints
+ 
+**RoboTisan: Robotic English-Wheel Forming with Vision-Language Planning and Online Adaptation** (2026, under review)  
+**Xiangyu Shi**, Putong Kang, Danish Tiro Galebotswe, Zahra Sadeghi, Guanzhong Hu, Yi-Ping Chen, Wei Chen, Jian Cao, Ping Guo, Qi Zhu  
+[Project Page](https://jasonshiii.github.io/RoboTisan/)
+ 
+**RehearseBot: Specification-Grounded Rehearsal in Physical Sandboxes for Agentic Manipulation** (2026, under review)  
+Jixin Yan, Simon Sinong Zhan, Yiyan Peng, Feishi Wang, Changhe Chen, **Xiangyu Shi**, Philip Wang, Ruohan Zhang, Manling Li, Qi Zhu  
+[Paper](https://arxiv.org/abs/2612.24939) \| [Project Page](https://rehearsebot.github.io/)
  
 **LLM-Aided Design for Manufacturing: A Multi-Agent System for Intent-Preserving Redesign of CAD for Improved Manufacturability** (2026)  
 Kojo Welbeck, **Xiangyu Shi**, Zahra Sadeghi, Qi Zhu, Ping Guo  
