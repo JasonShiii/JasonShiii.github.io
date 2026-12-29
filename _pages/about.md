@@ -43,7 +43,7 @@ For a full list, see my [Google Scholar](https://scholar.google.com/citations?us
  
 **Xiangyu Shi**, Putong Kang, Danish Tiro Galebotswe, Zahra Sadeghi, Guanzhong Hu, Yi-Ping Chen, Wei Chen, Jian Cao, Ping Guo, Qi Zhu
  
-[Project Page](https://jasonshiii.github.io/RoboTisan/)
+[Paper](https://arxiv.org/abs/2612.42508) \| [Project Page](https://jasonshiii.github.io/RoboTisan/)
  
 </div>
 </div>
@@ -100,7 +100,7 @@ Simon Sinong Zhan, Qingyuan Wu, Philip Wang, Frank Yang, **Xiangyu Shi**, Chao H
  
 **RoboTisan: Robotic English-Wheel Forming with Vision-Language Planning and Online Adaptation** (2026, under review)  
 **Xiangyu Shi**, Putong Kang, Danish Tiro Galebotswe, Zahra Sadeghi, Guanzhong Hu, Yi-Ping Chen, Wei Chen, Jian Cao, Ping Guo, Qi Zhu  
-[Project Page](https://jasonshiii.github.io/RoboTisan/)
+[Paper](https://arxiv.org/abs/2612.42508) \| [Project Page](https://jasonshiii.github.io/RoboTisan/)
  
 **RehearseBot: Specification-Grounded Rehearsal in Physical Sandboxes for Agentic Manipulation** (2026, under review)  
 Jixin Yan, Simon Sinong Zhan, Yiyan Peng, Feishi Wang, Changhe Chen, **Xiangyu Shi**, Philip Wang, Ruohan Zhang, Manling Li, Qi Zhu  
